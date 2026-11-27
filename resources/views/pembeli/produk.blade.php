@@ -1,86 +1,50 @@
-
 @extends('layouts.pembeli')
 
-@section('title', 'Katalog Produk')
-
 @section('content')
+<div class="container py-4">
 
-<div class="container py-5">
+    <h3 class="mb-2">Katalog Produk</h3>
+    <p class="text-muted">Temukan kebutuhan bangunan Anda.</p>
 
-    <h2 class="fw-bold">Katalog Produk</h2>
+    <div class="row g-4 mt-2">
 
-    <p class="text-secondary">
-        Temukan bahan bangunan sesuai kebutuhan Anda.
-    </p>
+        @forelse($produks as $produk)
+            <div class="col-md-4 col-lg-3">
+                <div class="card h-100 shadow-sm">
 
-    <div class="row g-3 my-4">
+                    <div class="card-body">
+                        <span class="badge bg-secondary mb-2">
+                            {{ $produk->kategori }}
+                        </span>
 
-        <div class="col-md-8">
-            <input type="text"
-                   class="form-control"
-                   placeholder="Cari semen, cat, besi, kayu...">
-        </div>
+                        <h5 class="card-title">
+                            {{ $produk->nama_produk }}
+                        </h5>
 
-        <div class="col-md-4">
-            <select class="form-select">
-                <option>Semua Kategori</option>
-                <option>Semen</option>
-                <option>Cat</option>
-                <option>Besi</option>
-                <option>Kayu</option>
-            </select>
-        </div>
+                        <h6 class="text-primary">
+                            Rp{{ number_format($produk->harga, 0, ',', '.') }}
+                        </h6>
 
-    </div>
+                        <p class="text-muted small">
+                            {{ $produk->deskripsi ?? 'Tidak ada deskripsi.' }}
+                        </p>
 
-    <div class="row g-4">
-
-        @foreach ([
-            ['Semen Portland', '65.000', 'Sak'],
-            ['Cat Tembok', '125.000', 'Kaleng'],
-            ['Besi Beton', '85.000', 'Batang'],
-            ['Pipa PVC', '35.000', 'Batang'],
-            ['Kayu Bangunan', '45.000', 'Batang'],
-            ['Paku Besi', '20.000', 'Kg']
-        ] as $item)
-
-        <div class="col-6 col-md-4 col-lg-3">
-
-            <div class="card product-card shadow-sm">
-
-                <div class="bg-light text-center py-5">
-                    <i class="bi bi-box-seam display-3 text-secondary"></i>
-                </div>
-
-                <div class="card-body">
-
-                    <h6 class="fw-bold">
-                        {{ $item[0] }}
-                    </h6>
-
-                    <p class="text-secondary small">
-                        Per {{ $item[2] }}
-                    </p>
-
-                    <h5 class="fw-bold text-warning">
-                        Rp{{ $item[1] }}
-                    </h5>
-
-                    <a href="#"
-                       class="btn btn-primary btn-sm w-100">
-                        Lihat Detail
-                    </a>
+                        <p class="small">
+                            Stok tersedia: {{ $produk->stok }}
+                        </p>
+                    </div>
 
                 </div>
-
             </div>
-
-        </div>
-
-        @endforeach
+        @empty
+            <div class="col-12">
+                <div class="alert alert-info">
+                    Belum ada produk yang tersedia.
+                </div>
+            </div>
+        @endforelse
 
     </div>
-
 </div>
-
 @endsection
+

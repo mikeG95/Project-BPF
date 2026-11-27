@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProdukController;
 use Illuminate\Support\Facades\Route;
+use App\Models\Produk;
 
 // DASHBOARD PEMILIK
 Route::get('/owner', function () {
@@ -19,8 +20,10 @@ Route::get('/pembeli', function () {
 });
 
 Route::get('/pembeli/produk', function () {
-    return view('pembeli.produk');
-});
+    $produks = Produk::latest()->get();
+
+    return view('pembeli.produk', compact('produks'));
+})->name('pembeli.produk');
 
 Route::prefix('owner')->name('owner.')->group(function () {
     Route::resource('produk', ProdukController::class);
