@@ -1,79 +1,171 @@
 
 @extends('layouts.owner')
 
-@section('content')
-<div class="container-fluid">
-    <h3 class="mb-4">Edit Produk</h3>
+@section('title', 'Edit Produk')
+@section('page-title', 'Edit Produk')
 
-    <div class="card">
-        <div class="card-body">
+@section('content')
+
+<div class="container-fluid px-0">
+
+    {{-- HEADER --}}
+    <div class="mb-4">
+        <h4 class="fw-bold mb-1" style="color: #172b4d;">
+            Edit Produk
+        </h4>
+        <p class="text-muted mb-0">
+            Perbarui informasi produk yang tersedia di toko.
+        </p>
+    </div>
+
+    {{-- FORM EDIT PRODUK --}}
+    <div class="card border-0 shadow-sm"
+         style="border-radius: 12px; max-width: 850px;">
+
+        <div class="card-header bg-white border-0 px-4 pt-4">
+            <h5 class="fw-bold mb-1" style="color: #172b4d;">
+                <i class="bi bi-pencil-square me-2"></i>
+                Informasi Produk
+            </h5>
+
+            <small class="text-muted">
+                Silakan ubah informasi produk sesuai kebutuhan.
+            </small>
+        </div>
+
+        <div class="card-body p-4">
+
             <form action="{{ route('owner.produk.update', $produk->id) }}"
                   method="POST">
+
                 @csrf
                 @method('PUT')
 
+                {{-- NAMA PRODUK --}}
                 <div class="mb-3">
-                    <label class="form-label">Nama Produk</label>
-                    <input type="text" name="nama_produk"
-                           class="form-control"
+                    <label class="form-label fw-semibold">
+                        Nama Produk
+                    </label>
+
+                    <input type="text"
+                           name="nama_produk"
+                           class="form-control @error('nama_produk') is-invalid @enderror"
                            value="{{ old('nama_produk', $produk->nama_produk) }}"
+                           placeholder="Masukkan nama produk"
                            required>
+
                     @error('nama_produk')
-                        <small class="text-danger">{{ $message }}</small>
+                        <div class="invalid-feedback">
+                            {{ $message }}
+                        </div>
                     @enderror
                 </div>
 
+                {{-- KATEGORI --}}
                 <div class="mb-3">
-                    <label class="form-label">Kategori</label>
-                    <select name="kategori" class="form-select" required>
+                    <label class="form-label fw-semibold">
+                        Kategori
+                    </label>
+
+                    <select name="kategori"
+                            class="form-select @error('kategori') is-invalid @enderror"
+                            required>
+
                         @foreach(['Semen', 'Cat', 'Besi', 'Kayu', 'Peralatan'] as $kategori)
                             <option value="{{ $kategori }}"
                                 {{ old('kategori', $produk->kategori) == $kategori ? 'selected' : '' }}>
                                 {{ $kategori }}
                             </option>
                         @endforeach
+
                     </select>
-                </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Harga</label>
-                    <input type="number" name="harga"
-                           class="form-control"
-                           value="{{ old('harga', $produk->harga) }}"
-                           min="0" required>
-                    @error('harga')
-                        <small class="text-danger">{{ $message }}</small>
+                    @error('kategori')
+                        <div class="invalid-feedback">
+                            {{ $message }}
+                        </div>
                     @enderror
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Stok</label>
-                    <input type="number" name="stok"
-                           class="form-control"
-                           value="{{ old('stok', $produk->stok) }}"
-                           min="0" required>
-                    @error('stok')
-                        <small class="text-danger">{{ $message }}</small>
-                    @enderror
+                {{-- HARGA DAN STOK --}}
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">
+                            Harga (Rp)
+                        </label>
+
+                        <input type="number"
+                               name="harga"
+                               class="form-control @error('harga') is-invalid @enderror"
+                               value="{{ old('harga', $produk->harga) }}"
+                               min="0"
+                               required>
+
+                        @error('harga')
+                            <div class="invalid-feedback">
+                                {{ $message }}
+                            </div>
+                        @enderror
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">
+                            Stok Produk
+                        </label>
+
+                        <input type="number"
+                               name="stok"
+                               class="form-control @error('stok') is-invalid @enderror"
+                               value="{{ old('stok', $produk->stok) }}"
+                               min="0"
+                               required>
+
+                        @error('stok')
+                            <div class="invalid-feedback">
+                                {{ $message }}
+                            </div>
+                        @enderror
+                    </div>
+
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Deskripsi</label>
+                {{-- DESKRIPSI --}}
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">
+                        Deskripsi Produk
+                    </label>
+
                     <textarea name="deskripsi"
                               class="form-control"
-                              rows="3">{{ old('deskripsi', $produk->deskripsi) }}</textarea>
+                              rows="4"
+                              placeholder="Tuliskan keterangan atau spesifikasi produk...">{{ old('deskripsi', $produk->deskripsi) }}</textarea>
                 </div>
 
-                <button type="submit" class="btn btn-primary">
-                    Simpan Perubahan
-                </button>
+                {{-- TOMBOL --}}
+                <div class="d-flex flex-wrap gap-2 pt-3 border-top">
 
-                <a href="{{ route('owner.produk.index') }}"
-                   class="btn btn-secondary">
-                    Kembali
-                </a>
+                    <button type="submit"
+                            class="btn text-white px-4"
+                            style="background: #f59e0b; border-radius: 8px;">
+                        <i class="bi bi-save me-2"></i>
+                        Simpan Perubahan
+                    </button>
+
+                    <a href="{{ route('owner.produk.index') }}"
+                       class="btn btn-light px-4"
+                       style="border-radius: 8px;">
+                        <i class="bi bi-arrow-left me-2"></i>
+                        Kembali
+                    </a>
+
+                </div>
+
             </form>
+
         </div>
     </div>
+
 </div>
+
 @endsection

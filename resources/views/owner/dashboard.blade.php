@@ -6,135 +6,222 @@
 
 @section('content')
 
-<div class="mb-4">
-    <h4 class="fw-bold">Selamat Datang, Pemilik!</h4>
-    <p class="text-secondary">
-        Berikut ringkasan aktivitas Toko Kulim Sejahtera.
-    </p>
+{{-- Header --}}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <h4 class="fw-bold mb-1" style="color:#172b4d;">
+            Selamat Datang, {{ auth()->user()->name }}!
+        </h4>
+        <p class="text-secondary mb-0">
+            Berikut ringkasan aktivitas Toko Kulim Sejahtera.
+        </p>
+    </div>
+
+    <div class="text-secondary small">
+        <i class="bi bi-calendar3 me-1"></i>
+        {{ now()->translatedFormat('l, d F Y') }}
+    </div>
 </div>
 
-{{-- Statistik Dashboard --}}
-<div class="row g-3 mb-4">
+{{-- Statistik --}}
+<div class="row g-4 mb-4">
 
-    <div class="col-md-3">
-        <div class="stat-card">
-            <i class="bi bi-box-seam fs-3 text-primary"></i>
-            <p class="text-secondary mt-3 mb-1">Total Barang</p>
-            <div class="number">{{ $totalBarang }}</div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-secondary mb-2">Total Barang</p>
+                        <h3 class="fw-bold mb-0" style="color:#172b4d;">
+                            {{ number_format($totalBarang, 0, ',', '.') }}
+                        </h3>
+                    </div>
+                    <div class="rounded-3 p-3"
+                         style="background:#e8efff; color:#315caa;">
+                        <i class="bi bi-box-seam fs-3"></i>
+                    </div>
+                </div>
+                <hr class="my-3">
+                <small class="text-secondary">
+                    <i class="bi bi-box me-1"></i>
+                    Jumlah produk terdaftar
+                </small>
+            </div>
         </div>
     </div>
 
-    <div class="col-md-3">
-        <div class="stat-card">
-            <i class="bi bi-cart-check fs-3 text-success"></i>
-            <p class="text-secondary mt-3 mb-1">Total Transaksi</p>
-            <div class="number">{{ $totalTransaksi }}</div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-secondary mb-2">Total Transaksi</p>
+                        <h3 class="fw-bold mb-0" style="color:#172b4d;">
+                            {{ number_format($totalTransaksi, 0, ',', '.') }}
+                        </h3>
+                    </div>
+                    <div class="rounded-3 p-3"
+                         style="background:#e4f7ee; color:#198754;">
+                        <i class="bi bi-cart-check fs-3"></i>
+                    </div>
+                </div>
+                <hr class="my-3">
+                <small class="text-secondary">
+                    <i class="bi bi-receipt me-1"></i>
+                    Jumlah pesanan tercatat
+                </small>
+            </div>
         </div>
     </div>
 
-    <div class="col-md-3">
-        <div class="stat-card">
-            <i class="bi bi-people fs-3 text-warning"></i>
-            <p class="text-secondary mt-3 mb-1">Total Pelanggan</p>
-            <div class="number">{{ $totalPelanggan }}</div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-secondary mb-2">Total Pelanggan</p>
+                        <h3 class="fw-bold mb-0" style="color:#172b4d;">
+                            {{ number_format($totalPelanggan, 0, ',', '.') }}
+                        </h3>
+                    </div>
+                    <div class="rounded-3 p-3"
+                         style="background:#fff3dc; color:#d18a00;">
+                        <i class="bi bi-people fs-3"></i>
+                    </div>
+                </div>
+                <hr class="my-3">
+                <small class="text-secondary">
+                    <i class="bi bi-person-check me-1"></i>
+                    Pelanggan yang bertransaksi
+                </small>
+            </div>
         </div>
     </div>
 
-    <div class="col-md-3">
-        <div class="stat-card">
-            <i class="bi bi-cash-stack fs-3 text-danger"></i>
-            <p class="text-secondary mt-3 mb-1">Pendapatan</p>
-            <div class="number fs-5">
-                Rp{{ number_format($pendapatan, 0, ',', '.') }}
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-secondary mb-2">Pendapatan</p>
+                        <h4 class="fw-bold mb-0" style="color:#172b4d;">
+                            Rp{{ number_format($pendapatan, 0, ',', '.') }}
+                        </h4>
+                    </div>
+                    <div class="rounded-3 p-3"
+                         style="background:#fde9e9; color:#dc3545;">
+                        <i class="bi bi-cash-stack fs-3"></i>
+                    </div>
+                </div>
+                <hr class="my-3">
+                <small class="text-secondary">
+                    <i class="bi bi-graph-up me-1"></i>
+                    Total transaksi selesai
+                </small>
             </div>
         </div>
     </div>
 
 </div>
 
-
 {{-- Transaksi Terbaru --}}
-<div class="content-card">
+<div class="card border-0 shadow-sm">
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bold mb-0">Transaksi Terbaru</h5>
+    <div class="card-body p-4">
 
-        <a href="{{ route('owner.transaksi.index') }}"
-           class="btn btn-outline-primary btn-sm">
-            Lihat Semua
-        </a>
-    </div>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <div>
+                <h5 class="fw-bold mb-1" style="color:#172b4d;">
+                    <i class="bi bi-receipt me-2"></i>
+                    Transaksi Terbaru
+                </h5>
+                <small class="text-secondary">
+                    Daftar transaksi yang baru masuk ke toko.
+                </small>
+            </div>
 
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
+            <a href="{{ route('owner.transaksi.index') }}"
+               class="btn btn-outline-primary btn-sm">
+                Lihat Semua <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
 
-            <thead class="table-light">
-                <tr>
-                    <th>No</th>
-                    <th>Pelanggan</th>
-                    <th>Tanggal</th>
-                    <th>Total</th>
-                    <th>Status</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
 
-            <tbody>
-
-                @forelse($transaksiTerbaru as $transaksi)
-
-                    <tr>
-                        <td>{{ $loop->iteration }}</td>
-
-                        <td>{{ $transaksi->nama_pembeli }}</td>
-
-                        <td>
-                            {{ $transaksi->created_at->format('d-m-Y H:i') }}
-                        </td>
-
-                        <td>
-                            Rp{{ number_format($transaksi->total_harga, 0, ',', '.') }}
-                        </td>
-
-                        <td>
-                            @if($transaksi->status == 'Menunggu')
-                                <span class="badge bg-warning text-dark">
-                                    Menunggu
-                                </span>
-                            @elseif($transaksi->status == 'Diproses')
-                                <span class="badge bg-info text-dark">
-                                    Diproses
-                                </span>
-                            @else
-                                <span class="badge bg-success">
-                                    Selesai
-                                </span>
-                            @endif
-                        </td>
-
-                        <td>
-                            <a href="{{ route('owner.transaksi.show', $transaksi->id) }}"
-                               class="btn btn-primary btn-sm">
-                                Detail
-                            </a>
-                        </td>
+                <thead>
+                    <tr class="table-light">
+                        <th class="py-3">No</th>
+                        <th class="py-3">Pelanggan</th>
+                        <th class="py-3">Tanggal</th>
+                        <th class="py-3">Total</th>
+                        <th class="py-3">Status</th>
+                        <th class="py-3 text-center">Aksi</th>
                     </tr>
+                </thead>
 
-                @empty
+                <tbody>
 
-                    <tr>
-                        <td colspan="6" class="text-center text-muted py-4">
-                            Belum ada transaksi.
-                        </td>
-                    </tr>
+                    @forelse($transaksiTerbaru as $transaksi)
 
-                @endforelse
+                        <tr>
+                            <td>{{ $loop->iteration }}</td>
 
-            </tbody>
+                            <td class="fw-semibold">
+                                {{ $transaksi->nama_pembeli }}
+                            </td>
 
-        </table>
+                            <td class="text-secondary small">
+                                {{ $transaksi->created_at->format('d-m-Y H:i') }}
+                            </td>
+
+                            <td class="fw-semibold">
+                                Rp{{ number_format($transaksi->total_harga, 0, ',', '.') }}
+                            </td>
+
+                            <td>
+                                @if($transaksi->status == 'Menunggu')
+                                    <span class="badge rounded-pill bg-warning text-dark px-3 py-2">
+                                        Menunggu
+                                    </span>
+                                @elseif($transaksi->status == 'Diproses')
+                                    <span class="badge rounded-pill bg-info text-dark px-3 py-2">
+                                        Diproses
+                                    </span>
+                                @else
+                                    <span class="badge rounded-pill bg-success px-3 py-2">
+                                        Selesai
+                                    </span>
+                                @endif
+                            </td>
+
+                            <td class="text-center">
+                                <a href="{{ route('owner.transaksi.show', $transaksi->id) }}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye me-1"></i> Detail
+                                </a>
+                            </td>
+                        </tr>
+
+                    @empty
+
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <i class="bi bi-receipt text-secondary fs-1"></i>
+                                <p class="text-secondary mt-2 mb-0">
+                                    Belum ada transaksi.
+                                </p>
+                            </td>
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+        </div>
+
     </div>
-
 </div>
 
 @endsection
