@@ -12,7 +12,7 @@
 </head>
 <body>
 
-<div class="sidebar">
+<div class="sidebar no-print">
     <div class="brand">
         <i class="bi bi-buildings"></i> BANGUN JAYA
     </div>
@@ -39,8 +39,9 @@
         <i class="bi bi-wallet2 me-2"></i> Pembayaran
     </a>
 
-    <a href="#">
-        <i class="bi bi-file-earmark-bar-graph me-2"></i> Laporan
+    <a href="{{ route('owner.laporan.index') }}">
+        <i class="bi bi-file-earmark-bar-graph"></i>
+        <span>Laporan Penjualan</span>
     </a>
 
     <hr class="border-light">
@@ -51,8 +52,7 @@
 </div>
 
 <div class="main-content">
-    <div class="topbar d-flex justify-content-between align-items-center">
-        <div>
+<div class="topbar no-print d-flex justify-content-between align-items-center">        <div>
             <h5 class="fw-bold mb-0">@yield('page-title')</h5>
             <small class="text-secondary">Panel Pemilik Toko</small>
         </div>
