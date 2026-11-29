@@ -12,6 +12,7 @@ use App\Http\Controllers\PetugasOrderController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PetugasStokController;
 use App\Http\Controllers\StokMasukController;
+use App\Http\Controllers\PembayaranController;
 
 /*
 |--------------------------------------------------------------------------
@@ -90,6 +91,14 @@ Route::prefix('petugas')->name('petugas.')->group(function () {
         ->name('pesanan.status');
 
 });
+
+Route::get('/petugas/pesanan/{id}/pembayaran',
+    [PembayaranController::class, 'index']
+)->name('petugas.pesanan.pembayaran');
+
+Route::post('/petugas/pesanan/{id}/pembayaran',
+    [PembayaranController::class, 'store']
+)->name('petugas.pesanan.pembayaran.store');
 
 Route::get('/petugas', function () {
 

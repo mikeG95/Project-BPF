@@ -5,6 +5,11 @@
 <div class="container py-4">
 
     <h3 class="mb-3">Detail Pesanan</h3>
+    <a href="{{ route('petugas.pesanan.pembayaran', $pesanan->id) }}"
+   class="btn btn-primary">
+    <i class="bi bi-cash-stack"></i>
+    Kelola Pembayaran
+</a>
 
     @if(session('success'))
         <div class="alert alert-success">
