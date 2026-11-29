@@ -3,23 +3,34 @@
 namespace App\Http\Controllers;
 
 use App\Models\Produk;
+use App\Models\StokMasuk;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PetugasStokController extends Controller
 {
     public function tambah(Request $request, $id)
     {
         $request->validate([
-            'jumlah' => 'required|integer|min:1',
+            'jumlah' => 'required|integer|min:1'
         ]);
 
-        $produk = Produk::findOrFail($id);
+        DB::transaction(function () use ($request, $id) {
 
-        $produk->increment('stok', $request->jumlah);
+            $produk = Produk::lockForUpdate()->findOrFail($id);
+
+            $produk->increment('stok', $request->jumlah);
+
+            StokMasuk::create([
+                'produk_id' => $produk->id,
+                'nama_produk' => $produk->nama_produk,
+                'jumlah' => $request->jumlah,
+            ]);
+        });
 
         return back()->with(
             'success',
-            'Stok ' . $produk->nama_produk . ' berhasil ditambahkan!'
+            'Stok berhasil ditambahkan dan riwayat berhasil dicatat!'
         );
     }
 }

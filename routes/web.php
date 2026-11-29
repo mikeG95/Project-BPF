@@ -11,6 +11,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\PetugasOrderController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PetugasStokController;
+use App\Http\Controllers\StokMasukController;
 
 /*
 |--------------------------------------------------------------------------
@@ -50,8 +51,11 @@ Route::get('/owner', function () {
 
 })->name('owner.dashboard');
 
-Route::get('/owner/laporan', [LaporanController::class, 'index'])
+    Route::get('/owner/laporan', [LaporanController::class, 'index'])
     ->name('owner.laporan.index');
+
+    Route::get('/owner/stok-masuk', [StokMasukController::class, 'index'])
+    ->name('owner.stok-masuk.index');
 
 // Dashboard Petugas
 Route::get('/petugas', function () {

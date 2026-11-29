@@ -39,6 +39,10 @@
         <i class="bi bi-wallet2 me-2"></i> Pembayaran
     </a>
 
+    <a href="{{ route('owner.stok-masuk.index') }}">
+        <i class="bi bi-box-seam"></i> Riwayat Barang Masuk
+    </a>
+
     <a href="{{ route('owner.laporan.index') }}">
         <i class="bi bi-file-earmark-bar-graph"></i>
         <span>Laporan Penjualan</span>
