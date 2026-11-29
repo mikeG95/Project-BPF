@@ -13,165 +13,22 @@ use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PetugasStokController;
 use App\Http\Controllers\StokMasukController;
 use App\Http\Controllers\PembayaranController;
+use App\Http\Controllers\AuthController;
 
 /*
 |--------------------------------------------------------------------------
-| Dashboard
+| Authentication
 |--------------------------------------------------------------------------
 */
 
-// Dashboard Pemilik
-Route::get('/owner', function () {
+Route::get('/login', [AuthController::class, 'showLoginForm'])
+    ->name('login');
 
-    // Menghitung total produk
-    $totalBarang = \App\Models\Produk::count();
+Route::post('/login', [AuthController::class, 'login'])
+    ->name('login.process');
 
-    // Menghitung total transaksi
-    $totalTransaksi = \App\Models\Pesanan::count();
-
-    // Menghitung total pelanggan berdasarkan nama pembeli unik
-    $totalPelanggan = \App\Models\Pesanan::distinct('nama_pembeli')
-        ->count('nama_pembeli');
-
-    // Menghitung pendapatan dari pesanan yang selesai
-    $pendapatan = \App\Models\Pesanan::where('status', 'Selesai')
-        ->sum('total_harga');
-
-    // Mengambil 5 transaksi terbaru
-    $transaksiTerbaru = \App\Models\Pesanan::latest()
-        ->take(5)
-        ->get();
-
-    return view('owner.dashboard', compact(
-        'totalBarang',
-        'totalTransaksi',
-        'totalPelanggan',
-        'pendapatan',
-        'transaksiTerbaru'
-    ));
-
-})->name('owner.dashboard');
-
-    Route::get('/owner/laporan', [LaporanController::class, 'index'])
-    ->name('owner.laporan.index');
-
-    Route::get('/owner/stok-masuk', [StokMasukController::class, 'index'])
-    ->name('owner.stok-masuk.index');
-
-// Dashboard Petugas
-Route::get('/petugas', function () {
-    return view('petugas.dashboard');
-})->name('petugas.dashboard');
-
-// Dashboard Pembeli
-Route::get('/pembeli', function () {
-    return view('pembeli.home');
-})->name('pembeli.home');
-
-
-
-/*
-|--------------------------------------------------------------------------
-| Halaman Petugas
-|--------------------------------------------------------------------------
-*/
-
-Route::prefix('petugas')->name('petugas.')->group(function () {
-
-    // Daftar Pesanan
-    Route::get('/pesanan', [PetugasOrderController::class, 'index'])
-        ->name('pesanan.index');
-
-    // Detail Pesanan
-    Route::get('/pesanan/{id}', [PetugasOrderController::class, 'show'])
-        ->name('pesanan.show');
-
-    // Update Status Pesanan
-    Route::put('/pesanan/{id}/status', [PetugasOrderController::class, 'updateStatus'])
-        ->name('pesanan.status');
-
-});
-
-Route::get('/petugas/pesanan/{id}/pembayaran',
-    [PembayaranController::class, 'index']
-)->name('petugas.pesanan.pembayaran');
-
-Route::post('/petugas/pesanan/{id}/pembayaran',
-    [PembayaranController::class, 'store']
-)->name('petugas.pesanan.pembayaran.store');
-
-Route::get('/petugas', function () {
-
-    $barangTersedia = \App\Models\Produk::where('stok', '>', 0)->count();
-
-    $stokMenipis = \App\Models\Produk::where('stok', '<=', 10)->count();
-
-    $transaksiHariIni = \App\Models\Pesanan::whereDate(
-        'created_at',
-        today()
-    )->count();
-
-    $produks = \App\Models\Produk::latest()->take(10)->get();
-
-    return view('petugas.dashboard', compact(
-        'barangTersedia',
-        'stokMenipis',
-        'transaksiHariIni',
-        'produks'
-    ));
-
-})->name('petugas.dashboard');
-
-Route::post('/petugas/stok/{id}/tambah', [PetugasStokController::class, 'tambah'])
-    ->name('petugas.stok.tambah');
-
-
-/*
-|--------------------------------------------------------------------------
-| Halaman Pembeli
-|--------------------------------------------------------------------------
-*/
-
-Route::prefix('pembeli')->name('pembeli.')->group(function () {
-
-    // Katalog Produk
-    Route::get('/produk', function () {
-        $produks = Produk::latest()->get();
-
-        return view('pembeli.produk', compact('produks'));
-    })->name('produk');
-
-
-    // Keranjang Belanja
-    Route::get('/keranjang', [CartController::class, 'index'])
-        ->name('keranjang');
-
-    // Tambah Produk ke Keranjang
-    Route::post('/keranjang/tambah/{id}', [CartController::class, 'add'])
-        ->name('keranjang.add');
-
-    // Update Jumlah Produk
-    Route::put('/keranjang/update/{id}', [CartController::class, 'update'])
-        ->name('keranjang.update');
-
-    // Hapus Produk dari Keranjang
-    Route::delete('/keranjang/hapus/{id}', [CartController::class, 'remove'])
-        ->name('keranjang.remove');
-
-
-    // Checkout
-    Route::get('/checkout', [CheckoutController::class, 'index'])
-        ->name('checkout');
-
-    Route::post('/checkout', [CheckoutController::class, 'store'])
-        ->name('checkout.store');
-
-
-    // Halaman Pesanan Berhasil
-    Route::get('/pesanan/{id}/sukses', [CheckoutController::class, 'sukses'])
-        ->name('pesanan.sukses');
-
-});
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->name('logout');
 
 
 /*
@@ -180,22 +37,166 @@ Route::prefix('pembeli')->name('pembeli.')->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::prefix('owner')->name('owner.')->group(function () {
+Route::middleware(['auth', 'role:pemilik'])
+    ->prefix('owner')
+    ->name('owner.')
+    ->group(function () {
 
-    // CRUD Produk
-    Route::resource('produk', ProdukController::class);
+        // Dashboard Pemilik
+        Route::get('/', function () {
+
+            $totalBarang = Produk::count();
+
+            $totalTransaksi = \App\Models\Pesanan::count();
+
+            $totalPelanggan = \App\Models\Pesanan::distinct('nama_pembeli')
+                ->count('nama_pembeli');
+
+            $pendapatan = \App\Models\Pesanan::where('status', 'Selesai')
+                ->sum('total_harga');
+
+            $transaksiTerbaru = \App\Models\Pesanan::latest()
+                ->take(5)
+                ->get();
+
+            return view('owner.dashboard', compact(
+                'totalBarang',
+                'totalTransaksi',
+                'totalPelanggan',
+                'pendapatan',
+                'transaksiTerbaru'
+            ));
+
+        })->name('dashboard');
+
+        // CRUD Produk
+        Route::resource('produk', ProdukController::class);
+
+        // Data Transaksi
+        Route::get('/transaksi', [CustomerOrderController::class, 'index'])
+            ->name('transaksi.index');
+
+        // Detail Transaksi
+        Route::get('/transaksi/{id}', [CustomerOrderController::class, 'show'])
+            ->name('transaksi.show');
+
+        // Update Status Transaksi
+        Route::put('/transaksi/{id}/status', [CustomerOrderController::class, 'updateStatus'])
+            ->name('transaksi.status');
+
+        // Laporan
+        Route::get('/laporan', [LaporanController::class, 'index'])
+            ->name('laporan.index');
+
+        // Riwayat Stok Masuk
+        Route::get('/stok-masuk', [StokMasukController::class, 'index'])
+            ->name('stok-masuk.index');
+    });
 
 
-    // Data Transaksi
-    Route::get('/transaksi', [CustomerOrderController::class, 'index'])
-        ->name('transaksi.index');
+/*
+|--------------------------------------------------------------------------
+| Halaman Petugas
+|--------------------------------------------------------------------------
+*/
 
-    // Detail Transaksi
-    Route::get('/transaksi/{id}', [CustomerOrderController::class, 'show'])
-        ->name('transaksi.show');
+Route::middleware(['auth', 'role:petugas'])
+    ->prefix('petugas')
+    ->name('petugas.')
+    ->group(function () {
 
-    // Update Status Transaksi
-    Route::put('/transaksi/{id}/status', [CustomerOrderController::class, 'updateStatus'])
-        ->name('transaksi.status');
+        // Dashboard Petugas
+        Route::get('/', function () {
 
-});
+            $barangTersedia = Produk::where('stok', '>', 0)->count();
+
+            $stokMenipis = Produk::where('stok', '<=', 10)->count();
+
+            $transaksiHariIni = \App\Models\Pesanan::whereDate(
+                'created_at',
+                today()
+            )->count();
+
+            $produks = Produk::latest()->take(10)->get();
+
+            return view('petugas.dashboard', compact(
+                'barangTersedia',
+                'stokMenipis',
+                'transaksiHariIni',
+                'produks'
+            ));
+
+        })->name('dashboard');
+
+        // Daftar Pesanan
+        Route::get('/pesanan', [PetugasOrderController::class, 'index'])
+            ->name('pesanan.index');
+
+        // Detail Pesanan
+        Route::get('/pesanan/{id}', [PetugasOrderController::class, 'show'])
+            ->name('pesanan.show');
+
+        // Update Status Pesanan
+        Route::put('/pesanan/{id}/status', [PetugasOrderController::class, 'updateStatus'])
+            ->name('pesanan.status');
+
+        // Tambah Stok
+        Route::post('/stok/{id}/tambah', [PetugasStokController::class, 'tambah'])
+            ->name('stok.tambah');
+
+        // Kelola Pembayaran
+        Route::get('/pesanan/{id}/pembayaran', [PembayaranController::class, 'index'])
+            ->name('pesanan.pembayaran');
+
+        Route::post('/pesanan/{id}/pembayaran', [PembayaranController::class, 'store'])
+            ->name('pesanan.pembayaran.store');
+    });
+
+
+/*
+|--------------------------------------------------------------------------
+| Halaman Pembeli
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:pembeli'])
+    ->prefix('pembeli')
+    ->name('pembeli.')
+    ->group(function () {
+
+        // Dashboard Pembeli
+        Route::get('/', function () {
+            return view('pembeli.home');
+        })->name('home');
+
+        // Katalog Produk
+        Route::get('/produk', function () {
+            $produks = Produk::latest()->get();
+
+            return view('pembeli.produk', compact('produks'));
+        })->name('produk');
+
+        // Keranjang
+        Route::get('/keranjang', [CartController::class, 'index'])
+            ->name('keranjang');
+
+        Route::post('/keranjang/tambah/{id}', [CartController::class, 'add'])
+            ->name('keranjang.add');
+
+        Route::put('/keranjang/update/{id}', [CartController::class, 'update'])
+            ->name('keranjang.update');
+
+        Route::delete('/keranjang/hapus/{id}', [CartController::class, 'remove'])
+            ->name('keranjang.remove');
+
+        // Checkout
+        Route::get('/checkout', [CheckoutController::class, 'index'])
+            ->name('checkout');
+
+        Route::post('/checkout', [CheckoutController::class, 'store'])
+            ->name('checkout.store');
+
+        // Pesanan Berhasil
+        Route::get('/pesanan/{id}/sukses', [CheckoutController::class, 'sukses'])
+            ->name('pesanan.sukses');
+    });

@@ -51,11 +51,13 @@
                     </a>
                 </li>
 
-                <li class="nav-item">
-                    <a class="btn btn-orange btn-sm px-3" href="#">
-                        Masuk
-                    </a>
-                </li>
+                <form action="{{ route('logout') }}" method="POST">
+                @csrf
+
+                <button type="submit" class="btn btn-danger">
+                    Logout
+                </button>
+                </form>
 
             </ul>
 

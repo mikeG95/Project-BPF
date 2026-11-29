@@ -46,9 +46,13 @@
 
     <hr class="border-light">
 
-    <a href="#">
-        <i class="bi bi-box-arrow-right me-2"></i> Keluar
-    </a>
+    <form action="{{ route('logout') }}" method="POST">
+    @csrf
+
+    <button type="submit" class="btn btn-danger">
+        Logout
+    </button>
+</form>
 </div>
 
 <div class="main-content">
