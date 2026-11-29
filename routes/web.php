@@ -14,6 +14,7 @@ use App\Http\Controllers\PetugasStokController;
 use App\Http\Controllers\StokMasukController;
 use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\RiwayatPesananController;
 
 /*
 |--------------------------------------------------------------------------
@@ -163,6 +164,14 @@ Route::middleware(['auth', 'role:pembeli'])
     ->prefix('pembeli')
     ->name('pembeli.')
     ->group(function () {
+
+        // Riwayat Pesanan
+    Route::get('/riwayat', [RiwayatPesananController::class, 'index'])
+        ->name('riwayat');
+
+    Route::get('/riwayat/{id}', [RiwayatPesananController::class, 'show'])
+        ->name('riwayat.detail');
+
 
         // Dashboard Pembeli
         Route::get('/', function () {

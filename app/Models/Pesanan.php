@@ -7,13 +7,19 @@ use Illuminate\Database\Eloquent\Model;
 class Pesanan extends Model
 {
     protected $fillable = [
-    'nama_pembeli',
-    'no_hp',
-    'alamat',
-    'total_harga',
-    'status',
-    'status_pembayaran',
-];
+        'user_id',
+        'nama_pembeli',
+        'no_hp',
+        'alamat',
+        'total_harga',
+        'status',
+        'status_pembayaran',
+    ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function detailPesanan()
     {
@@ -22,7 +28,8 @@ class Pesanan extends Model
 
     public function pembayarans()
     {
-        return $this->hasMany(\App\Models\Pembayaran::class, 'pesanan_id');
+        return $this->hasMany(Pembayaran::class, 'pesanan_id');
     }
 }
+
 

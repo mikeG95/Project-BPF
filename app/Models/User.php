@@ -21,7 +21,14 @@ class User extends Authenticatable
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
+     * 
+     * 
      */
+
+    public function pesanans()
+{
+    return $this->hasMany(\App\Models\Pesanan::class);
+}
     protected function casts(): array
     {
         return [

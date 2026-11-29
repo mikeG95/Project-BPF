@@ -65,11 +65,13 @@ class CheckoutController extends Controller
                 }
 
                 $pesanan = Pesanan::create([
+                    'user_id' => auth()->id(),
                     'nama_pembeli' => $request->nama_pembeli,
                     'no_hp' => $request->no_hp,
                     'alamat' => $request->alamat,
                     'total_harga' => $total,
                     'status' => 'Menunggu',
+                    'status_pembayaran' => 'Belum Bayar',
                 ]);
 
                 // Simpan detail dan kurangi stok
@@ -107,9 +109,11 @@ class CheckoutController extends Controller
     // Halaman pesanan berhasil
     public function sukses($id)
     {
-        $pesanan = Pesanan::with('detailPesanan')->findOrFail($id);
+    $pesanan = Pesanan::with('detailPesanan')
+        ->where('user_id', auth()->id())
+        ->findOrFail($id);
 
-        return view('pembeli.pesanan-sukses', compact('pesanan'));
+    return view('pembeli.pesanan-sukses', compact('pesanan'));
     }
 }
 
