@@ -67,6 +67,7 @@
                             min="1"
                             max="{{ $sisaPembayaran }}"
                             step="0.01"
+                            value="{{ old('jumlah_bayar') }}"
                             required
                         >
                     </div>
@@ -75,9 +76,13 @@
                         <label class="form-label">Keterangan</label>
 
                         <select name="keterangan" class="form-select">
-                            <option value="DP">DP</option>
-                            <option value="Pelunasan">Pelunasan</option>
-                        </select>
+    <option value="DP" {{ old('keterangan') == 'DP' ? 'selected' : '' }}>
+        DP
+    </option>
+    <option value="Pelunasan" {{ old('keterangan') == 'Pelunasan' ? 'selected' : '' }}>
+        Pelunasan
+    </option>
+</select>
                     </div>
 
                     <button type="submit" class="btn btn-primary">

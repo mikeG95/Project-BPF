@@ -25,12 +25,12 @@ class ProdukController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nama_produk' => 'required|max:255',
-            'kategori' => 'required',
-            'harga' => 'required|numeric|min:0',
-            'stok' => 'required|integer|min:0',
-            'deskripsi' => 'nullable',
-        ]);
+    'nama_produk' => 'required|string|max:255',
+    'kategori' => 'required|in:Semen,Cat,Besi,Kayu,Peralatan',
+    'harga' => 'required|numeric|gt:0',
+    'stok' => 'required|integer|min:0',
+    'deskripsi' => 'nullable|string',
+]);
 
         Produk::create($request->only([
             'nama_produk',
@@ -54,12 +54,12 @@ class ProdukController extends Controller
     public function update(Request $request, Produk $produk)
     {
         $request->validate([
-            'nama_produk' => 'required|max:255',
-            'kategori' => 'required',
-            'harga' => 'required|numeric|min:0',
-            'stok' => 'required|integer|min:0',
-            'deskripsi' => 'nullable',
-        ]);
+    'nama_produk' => 'required|string|max:255',
+    'kategori' => 'required|in:Semen,Cat,Besi,Kayu,Peralatan',
+    'harga' => 'required|numeric|gt:0',
+    'stok' => 'required|integer|min:0',
+    'deskripsi' => 'nullable|string',
+]);
 
         $produk->update($request->only([
             'nama_produk',
@@ -75,10 +75,24 @@ class ProdukController extends Controller
 
     // Menghapus produk
     public function destroy(Produk $produk)
-    {
-        $produk->delete();
-
-        return redirect()->route('owner.produk.index')
-            ->with('success', 'Produk berhasil dihapus!');
+{
+    if ($produk->keranjangs()->exists()) {
+        return back()->with(
+            'error',
+            'Produk masih berada di keranjang pembeli dan tidak dapat dihapus.'
+        );
     }
+
+    if ($produk->detailPesanan()->exists()) {
+        return back()->with(
+            'error',
+            'Produk sudah memiliki riwayat transaksi dan tidak dapat dihapus.'
+        );
+    }
+
+    $produk->delete();
+
+    return redirect()->route('owner.produk.index')
+        ->with('success', 'Produk berhasil dihapus!');
+}
 }

@@ -46,18 +46,22 @@
 
                                 <td>
                                     @if($pesanan->status == 'Menunggu')
-                                        <span class="badge bg-warning text-dark">
-                                            Menunggu
-                                        </span>
-                                    @elseif($pesanan->status == 'Diproses')
-                                        <span class="badge bg-info text-dark">
-                                            Diproses
-                                        </span>
-                                    @else
-                                        <span class="badge bg-success">
-                                            Selesai
-                                        </span>
-                                    @endif
+    <span class="badge bg-warning text-dark">
+        Menunggu
+    </span>
+@elseif($pesanan->status == 'Diproses')
+    <span class="badge bg-info text-dark">
+        Diproses
+    </span>
+@elseif($pesanan->status == 'Selesai')
+    <span class="badge bg-success">
+        Selesai
+    </span>
+@else
+    <span class="badge bg-secondary">
+        {{ $pesanan->status }}
+    </span>
+@endif
                                 </td>
 
                                 <td>

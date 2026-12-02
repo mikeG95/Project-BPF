@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Keranjang;
 use App\Models\Produk;
 use Illuminate\Http\Request;
 
@@ -10,11 +11,16 @@ class CartController extends Controller
     // Menampilkan keranjang
     public function index()
     {
-        $cart = session()->get('cart', []);
+        $cart = Keranjang::with('produk')
+            ->where('user_id', auth()->id())
+            ->get();
+
         $total = 0;
 
         foreach ($cart as $item) {
-            $total += $item['harga'] * $item['jumlah'];
+            if ($item->produk) {
+                $total += $item->produk->harga * $item->jumlah;
+            }
         }
 
         return view('pembeli.keranjang', compact('cart', 'total'));
@@ -23,34 +29,37 @@ class CartController extends Controller
     // Menambahkan produk ke keranjang
     public function add(Request $request, $id)
     {
-        $produk = Produk::findOrFail($id);
-
         $request->validate([
             'jumlah' => 'required|integer|min:1',
         ]);
 
+        $produk = Produk::findOrFail($id);
         $jumlah = (int) $request->jumlah;
 
-        $cart = session()->get('cart', []);
+        $keranjang = Keranjang::where('user_id', auth()->id())
+            ->where('produk_id', $id)
+            ->first();
 
-        $jumlahSekarang = $cart[$id]['jumlah'] ?? 0;
+        $jumlahSekarang = $keranjang ? $keranjang->jumlah : 0;
 
         if ($jumlahSekarang + $jumlah > $produk->stok) {
             return back()->with('error', 'Jumlah melebihi stok produk!');
         }
+        $produk = Produk::findOrFail($id);
 
-        if (isset($cart[$id])) {
-            $cart[$id]['jumlah'] += $jumlah;
-        } else {
-            $cart[$id] = [
-                'id' => $produk->id,
-                'nama_produk' => $produk->nama_produk,
-                'harga' => $produk->harga,
-                'jumlah' => $jumlah,
-            ];
-        }
+if ($produk->stok < 1) {
+    return back()->with('error', 'Produk sedang habis!');
+}
 
-        session()->put('cart', $cart);
+        Keranjang::updateOrCreate(
+            [
+                'user_id' => auth()->id(),
+                'produk_id' => $id,
+            ],
+            [
+                'jumlah' => $jumlahSekarang + $jumlah,
+            ]
+        );
 
         return back()->with('success', 'Produk berhasil ditambahkan ke keranjang!');
     }
@@ -62,11 +71,9 @@ class CartController extends Controller
             'jumlah' => 'required|integer|min:1',
         ]);
 
-        $cart = session()->get('cart', []);
-
-        if (!isset($cart[$id])) {
-            return back()->with('error', 'Produk tidak ditemukan di keranjang.');
-        }
+        $keranjang = Keranjang::where('user_id', auth()->id())
+            ->where('produk_id', $id)
+            ->firstOrFail();
 
         $produk = Produk::findOrFail($id);
         $jumlah = (int) $request->jumlah;
@@ -74,10 +81,13 @@ class CartController extends Controller
         if ($jumlah > $produk->stok) {
             return back()->with('error', 'Jumlah melebihi stok produk!');
         }
+        if ($produk->stok < 1) {
+    return back()->with('error', 'Produk sedang habis!');
+}
 
-        $cart[$id]['jumlah'] = $jumlah;
-
-        session()->put('cart', $cart);
+        $keranjang->update([
+            'jumlah' => $jumlah,
+        ]);
 
         return back()->with('success', 'Jumlah produk berhasil diperbarui!');
     }
@@ -85,11 +95,9 @@ class CartController extends Controller
     // Menghapus produk dari keranjang
     public function remove($id)
     {
-        $cart = session()->get('cart', []);
-
-        unset($cart[$id]);
-
-        session()->put('cart', $cart);
+        Keranjang::where('user_id', auth()->id())
+            ->where('produk_id', $id)
+            ->delete();
 
         return back()->with('success', 'Produk berhasil dihapus dari keranjang!');
     }

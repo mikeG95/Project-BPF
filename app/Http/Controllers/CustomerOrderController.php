@@ -24,18 +24,31 @@ class CustomerOrderController extends Controller
     }
 
     // Mengubah status transaksi
-    public function updateStatus(Request $request, $id)
-    {
-        $request->validate([
-            'status' => 'required|in:Menunggu,Diproses,Selesai',
-        ]);
+    
+public function updateStatus(Request $request, $id)
+{
+    $request->validate([
+        'status' => 'required|in:Menunggu,Diproses,Selesai',
+    ]);
 
-        $pesanan = Pesanan::findOrFail($id);
-        $pesanan->update([
-            'status' => $request->status,
-        ]);
+    $pesanan = Pesanan::findOrFail($id);
 
-        return back()->with('success', 'Status pesanan berhasil diperbarui!');
+    if ($pesanan->status === 'Selesai') {
+        return back()->with(
+            'error',
+            'Pesanan yang sudah selesai tidak dapat diubah kembali.'
+        );
     }
+
+    $pesanan->update([
+        'status' => $request->status,
+    ]);
+
+    return back()->with(
+        'success',
+        'Status pesanan berhasil diperbarui!'
+    );
+}
+
 }
 

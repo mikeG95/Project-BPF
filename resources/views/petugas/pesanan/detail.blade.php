@@ -17,6 +17,12 @@
         </div>
     @endif
 
+    @if($errors->any())
+    <div class="alert alert-danger">
+        {{ $errors->first() }}
+    </div>
+@endif
+
     <div class="card shadow-sm mb-4">
         <div class="card-body">
 
@@ -93,7 +99,7 @@
                 @csrf
                 @method('PUT')
 
-                <select name="status" class="form-select mb-3">
+                <select name="status" class="form-select mb-3" required>
                     <option value="Menunggu"
                         {{ $pesanan->status == 'Menunggu' ? 'selected' : '' }}>
                         Menunggu

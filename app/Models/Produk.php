@@ -15,4 +15,15 @@ class Produk extends Model
         'stok',
         'deskripsi',
     ];
+
+
+public function keranjangs()
+{
+    return $this->hasMany(Keranjang::class);
+}
+
+public function detailPesanan()
+{
+    return $this->hasMany(DetailPesanan::class, 'produk_id');
+}
 }

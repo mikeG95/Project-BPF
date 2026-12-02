@@ -21,34 +21,38 @@ class AuthController extends Controller
             'password' => 'required',
         ]);
 
-        if (Auth::attempt($credentials)) {
+        if (!Auth::attempt($credentials)) {
+            return back()->withErrors([
+                'email' => 'Email atau password salah.',
+            ])->onlyInput('email');
+        }
 
-            $request->session()->regenerate();
+        // Regenerasi session setelah login
+        $request->session()->regenerate();
 
-            $user = Auth::user();
+        $user = Auth::user();
 
-            if ($user->role === 'pemilik') {
-                return redirect('/owner');
-            }
+        // Mengarahkan pengguna berdasarkan role
+        $redirect = match ($user->role) {
+            'pemilik' => '/owner',
+            'petugas' => '/petugas',
+            'pembeli' => route('pembeli.home'),
+            default => null,
+        };
 
-            if ($user->role === 'petugas') {
-                return redirect('/petugas');
-            }
-
-            if ($user->role === 'pembeli') {
-                return redirect()->route('pembeli.home');
-            }
-
+        // Jika role tidak valid
+        if (!$redirect) {
             Auth::logout();
+
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
 
             return back()->withErrors([
                 'email' => 'Role pengguna tidak valid.',
             ]);
         }
 
-        return back()->withErrors([
-            'email' => 'Email atau password salah.',
-        ])->onlyInput('email');
+        return redirect($redirect);
     }
 
     // Proses logout

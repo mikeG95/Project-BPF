@@ -16,9 +16,4 @@ class Pembayaran extends Model
     {
         return $this->belongsTo(Pesanan::class);
     }
-
-    public function pembayarans()
-{
-    return $this->hasMany(Pembayaran::class);
-}
 }

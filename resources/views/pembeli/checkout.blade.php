@@ -15,6 +15,9 @@
     @if($errors->any())
         <div class="alert alert-danger">
             Periksa kembali data yang kamu masukkan.
+            @foreach($errors->all() as $error)
+                <div>{{ $error }}</div>
+            @endforeach
         </div>
     @endif
 
@@ -48,6 +51,7 @@
                                    name="no_hp"
                                    class="form-control"
                                    value="{{ old('no_hp') }}"
+                                   maxlength="20"
                                    required>
                             @error('no_hp')
                                 <small class="text-danger">{{ $message }}</small>
@@ -81,19 +85,21 @@
                     <h5 class="mb-3">Ringkasan Belanja</h5>
 
                     @foreach($cart as $item)
-                        <div class="d-flex justify-content-between mb-3">
-                            <div>
-                                <strong>{{ $item['nama_produk'] }}</strong>
-                                <div class="text-muted small">
-                                    {{ $item['jumlah'] }} x
-                                    Rp{{ number_format($item['harga'], 0, ',', '.') }}
+                        @if($item->produk)
+                            <div class="d-flex justify-content-between mb-3">
+                                <div>
+                                    <strong>{{ $item->produk->nama_produk }}</strong>
+                                    <div class="text-muted small">
+                                        {{ $item->jumlah }} x
+                                        Rp{{ number_format($item->produk->harga, 0, ',', '.') }}
+                                    </div>
                                 </div>
-                            </div>
 
-                            <span>
-                                Rp{{ number_format($item['harga'] * $item['jumlah'], 0, ',', '.') }}
-                            </span>
-                        </div>
+                                <span>
+                                    Rp{{ number_format($item->produk->harga * $item->jumlah, 0, ',', '.') }}
+                                </span>
+                            </div>
+                        @endif
                     @endforeach
 
                     <hr>

@@ -23,8 +23,16 @@ return new class extends Migration
     /**
      * Reverse the migrations.
      */
-    public function down(): void
-    {
-        Schema::dropIfExists('pesanans');
-    }
+   public function down(): void
+{
+    Schema::table('pesanans', function (Blueprint $table) {
+        $table->dropColumn([
+            'nama_pembeli',
+            'no_hp',
+            'alamat',
+            'total_harga',
+            'status',
+        ]);
+    });
+}
 };

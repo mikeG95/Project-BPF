@@ -9,26 +9,50 @@ class LaporanController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Pesanan::query();
+        // Validasi filter tanggal
+        $request->validate([
+            'tanggal_mulai' => 'nullable|date',
+            'tanggal_akhir' => 'nullable|date|after_or_equal:tanggal_mulai',
+        ]);
 
-        // Filter berdasarkan tanggal mulai
-        if ($request->filled('tanggal_mulai')) {
-            $query->whereDate('created_at', '>=', $request->tanggal_mulai);
-        }
+        // Filter berdasarkan tanggal pembayaran
+        $filterPembayaran = function ($query) use ($request) {
 
-        // Filter berdasarkan tanggal akhir
-        if ($request->filled('tanggal_akhir')) {
-            $query->whereDate('created_at', '<=', $request->tanggal_akhir);
-        }
+            if ($request->filled('tanggal_mulai')) {
+                $query->whereDate(
+                    'created_at',
+                    '>=',
+                    $request->tanggal_mulai
+                );
+            }
 
-        $pesanans = (clone $query)
-            ->where('status', 'Selesai')
-            ->latest()
-            ->get();
+            if ($request->filled('tanggal_akhir')) {
+                $query->whereDate(
+                    'created_at',
+                    '<=',
+                    $request->tanggal_akhir
+                );
+            }
+        };
 
+        // Ambil pesanan yang memiliki pembayaran
+        $pesanans = Pesanan::whereHas(
+            'pembayarans',
+            $filterPembayaran
+        )
+        ->with([
+            'pembayarans' => $filterPembayaran
+        ])
+        ->latest()
+        ->get();
+
+        // Menghitung jumlah transaksi yang memiliki pembayaran
         $totalTransaksi = $pesanans->count();
 
-        $totalPendapatan = $pesanans->sum('total_harga');
+        // Menghitung uang yang benar-benar sudah diterima
+        $totalPendapatan = $pesanans->sum(function ($pesanan) {
+            return $pesanan->pembayarans->sum('jumlah_bayar');
+        });
 
         return view('owner.laporan.index', compact(
             'pesanans',
