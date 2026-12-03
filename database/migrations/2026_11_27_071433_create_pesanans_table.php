@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -6,33 +7,23 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
-{
-    Schema::table('pesanans', function (Blueprint $table) {
-        $table->string('nama_pembeli')->after('id');
-        $table->string('no_hp')->after('nama_pembeli');
-        $table->text('alamat')->after('no_hp');
-        $table->decimal('total_harga', 15, 2)->default(0)->after('alamat');
-        $table->string('status')->default('Menunggu')->after('total_harga');
-    });
-}
+    {
+        Schema::create('pesanans', function (Blueprint $table) {
+            $table->id();
 
-    /**
-     * Reverse the migrations.
-     */
-   public function down(): void
-{
-    Schema::table('pesanans', function (Blueprint $table) {
-        $table->dropColumn([
-            'nama_pembeli',
-            'no_hp',
-            'alamat',
-            'total_harga',
-            'status',
-        ]);
-    });
-}
+            $table->string('nama_pembeli');
+            $table->string('no_hp');
+            $table->text('alamat');
+            $table->decimal('total_harga', 15, 2)->default(0);
+            $table->string('status')->default('Menunggu');
+
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('pesanans');
+    }
 };

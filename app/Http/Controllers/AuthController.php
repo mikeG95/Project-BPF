@@ -21,6 +21,7 @@ class AuthController extends Controller
             'password' => 'required',
         ]);
 
+        // Memeriksa email dan password
         if (!Auth::attempt($credentials)) {
             return back()->withErrors([
                 'email' => 'Email atau password salah.',
@@ -34,7 +35,7 @@ class AuthController extends Controller
 
         // Mengarahkan pengguna berdasarkan role
         $redirect = match ($user->role) {
-            'pemilik' => '/owner',
+            'owner' => '/owner',
             'petugas' => '/petugas',
             'pembeli' => route('pembeli.home'),
             default => null,
