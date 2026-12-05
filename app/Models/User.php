@@ -12,7 +12,18 @@ use Illuminate\Notifications\Notifiable;
 
 
 
-#[Fillable(['name', 'email', 'password','role'])]
+#[Fillable([
+    'name',
+    'email',
+    'password',
+    'role',
+    'tanggal_lahir',
+    'nomor_telepon',
+    'alamat',
+    'jenis_kelamin',
+    'bio',
+    'foto_profil'
+])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -28,9 +39,9 @@ class User extends Authenticatable
      */
 
     public function pesanans()
-{
-    return $this->hasMany(\App\Models\Pesanan::class);
-}
+    {
+        return $this->hasMany(\App\Models\Pesanan::class);
+    }
     protected function casts(): array
     {
         return [
@@ -40,9 +51,8 @@ class User extends Authenticatable
     }
 
 
-public function keranjangs()
-{
-    return $this->hasMany(Keranjang::class);
-}
-
+    public function keranjangs()
+    {
+        return $this->hasMany(Keranjang::class);
+    }
 }
