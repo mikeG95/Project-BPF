@@ -61,6 +61,17 @@
                 </button>
             </form>
 
+            {{-- Link Registrasi --}}
+            <div class="text-center mt-4">
+                <p class="text-muted mb-0">
+                    Belum memiliki akun?
+                    <a href="{{ route('register') }}"
+                       class="text-primary text-decoration-none fw-bold">
+                        Register di sini
+                    </a>
+                </p>
+            </div>
+
         </div>
     </div>
 

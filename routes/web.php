@@ -22,11 +22,21 @@ use App\Http\Controllers\RiwayatPesananController;
 |--------------------------------------------------------------------------
 */
 
+// Login
 Route::get('/login', [AuthController::class, 'showLoginForm'])
     ->name('login');
 
 Route::post('/login', [AuthController::class, 'login'])
     ->name('login.process');
+
+// Register
+Route::get('/register', [AuthController::class, 'showRegisterForm'])
+    ->name('register');
+
+Route::post('/register', [AuthController::class, 'register'])
+    ->name('register.process');
+
+// Logout
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
@@ -166,12 +176,11 @@ Route::middleware(['auth', 'role:pembeli'])
     ->group(function () {
 
         // Riwayat Pesanan
-    Route::get('/riwayat', [RiwayatPesananController::class, 'index'])
-        ->name('riwayat');
+        Route::get('/riwayat', [RiwayatPesananController::class, 'index'])
+            ->name('riwayat');
 
-    Route::get('/riwayat/{id}', [RiwayatPesananController::class, 'show'])
-        ->name('riwayat.detail');
-
+        Route::get('/riwayat/{id}', [RiwayatPesananController::class, 'show'])
+            ->name('riwayat.detail');
 
         // Dashboard Pembeli
         Route::get('/', function () {
