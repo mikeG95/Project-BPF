@@ -10,20 +10,24 @@ class Produk extends Model
 
     protected $fillable = [
         'nama_produk',
-        'kategori',
+        'kategori_id',
         'harga',
         'stok',
         'deskripsi',
     ];
 
+    public function kategori()
+    {
+        return $this->belongsTo(Kategori::class, 'kategori_id');
+    }
 
-public function keranjangs()
-{
-    return $this->hasMany(Keranjang::class);
-}
+    public function keranjangs()
+    {
+        return $this->hasMany(Keranjang::class);
+    }
 
-public function detailPesanan()
-{
-    return $this->hasMany(DetailPesanan::class, 'produk_id');
-}
+    public function detailPesanan()
+    {
+        return $this->hasMany(DetailPesanan::class, 'produk_id');
+    }
 }

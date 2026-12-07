@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 
@@ -39,7 +38,7 @@
         </a>
 
         {{-- KATEGORI BARANG --}}
-        <a href="{{ route('petugas.dashboard') }}"
+        <a href="{{ route('petugas.kategori.index') }}"
            class="{{ request()->routeIs('petugas.kategori.*') ? 'active' : '' }}">
             <i class="bi bi-tags me-2"></i>
             Kategori Barang

@@ -4,7 +4,7 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use App\Models\Produk;
-
+use App\Http\Controllers\PetugasKategoriController;
 use App\Http\Controllers\ProdukController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerOrderController;
@@ -80,7 +80,6 @@ Route::middleware(['auth', 'role:owner'])
                 'pendapatan',
                 'transaksiTerbaru'
             ));
-
         })->name('dashboard');
 
         // CRUD Produk
@@ -139,12 +138,33 @@ Route::middleware(['auth', 'role:petugas'])
                 'transaksiHariIni',
                 'produks'
             ));
-
         })->name('dashboard');
 
         // Data Barang
         Route::get('/barang', [PetugasStokController::class, 'index'])
             ->name('barang.index');
+
+        // Kategori Barang
+        Route::get('/kategori', [PetugasKategoriController::class, 'index'])
+            ->name('kategori.index');
+
+        Route::get('/kategori/create', [PetugasKategoriController::class, 'create'])
+            ->name('kategori.create');
+
+        Route::post('/kategori', [PetugasKategoriController::class, 'store'])
+            ->name('kategori.store');
+
+        Route::get('/kategori/{kategori}/edit', [PetugasKategoriController::class, 'edit'])
+            ->name('kategori.edit');
+
+        Route::put('/kategori/{kategori}', [PetugasKategoriController::class, 'update'])
+            ->name('kategori.update');
+
+        Route::delete('/kategori/{kategori}', [PetugasKategoriController::class, 'destroy'])
+            ->name('kategori.destroy');
+
+        Route::get('/kategori/{kategori}', [PetugasKategoriController::class, 'show'])
+            ->name('kategori.detail');
 
         // Daftar Pesanan
         Route::get('/pesanan', [PetugasOrderController::class, 'index'])
@@ -201,9 +221,8 @@ Route::middleware(['auth', 'role:pembeli'])
             return redirect()->back()->with(
                 'success',
                 'Mode belanja berhasil diubah menjadi ' .
-                strtoupper($request->jenis_pembelian) . '!'
+                    strtoupper($request->jenis_pembelian) . '!'
             );
-
         })->name('pilih-jenis-pembelian');
 
         // Profil Pembeli

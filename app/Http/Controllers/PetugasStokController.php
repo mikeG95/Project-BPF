@@ -14,7 +14,6 @@ class PetugasStokController extends Controller
     {
         $query = Produk::query();
 
-        // Pencarian berdasarkan nama barang
         if ($request->filled('search')) {
             $query->where(
                 'nama_produk',
@@ -23,10 +22,44 @@ class PetugasStokController extends Controller
             );
         }
 
-        // Mengambil seluruh barang terbaru
         $produks = $query->latest()->get();
 
         return view('petugas.barang.index', compact('produks'));
+    }
+
+    // Menampilkan daftar kategori barang
+    public function kategori(Request $request)
+    {
+        $query = Produk::query()
+            ->select('kategori')
+            ->selectRaw('COUNT(*) as jumlah_produk')
+            ->selectRaw('SUM(stok) as total_stok')
+            ->groupBy('kategori');
+
+        if ($request->filled('search')) {
+            $query->where(
+                'kategori',
+                'like',
+                '%' . $request->search . '%'
+            );
+        }
+
+        $kategoris = $query->orderBy('kategori')->get();
+
+        return view('petugas.kategori.index', compact('kategoris'));
+    }
+
+    // Menampilkan produk berdasarkan kategori
+    public function detailKategori($kategori)
+    {
+        $produks = Produk::where('kategori', $kategori)
+            ->latest()
+            ->get();
+
+        return view('petugas.kategori.detail', compact(
+            'produks',
+            'kategori'
+        ));
     }
 
     // Menambahkan stok barang
