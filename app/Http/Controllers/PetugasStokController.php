@@ -9,6 +9,27 @@ use Illuminate\Support\Facades\DB;
 
 class PetugasStokController extends Controller
 {
+    // Menampilkan halaman Data Barang
+    public function index(Request $request)
+    {
+        $query = Produk::query();
+
+        // Pencarian berdasarkan nama barang
+        if ($request->filled('search')) {
+            $query->where(
+                'nama_produk',
+                'like',
+                '%' . $request->search . '%'
+            );
+        }
+
+        // Mengambil seluruh barang terbaru
+        $produks = $query->latest()->get();
+
+        return view('petugas.barang.index', compact('produks'));
+    }
+
+    // Menambahkan stok barang
     public function tambah(Request $request, $id)
     {
         $request->validate([

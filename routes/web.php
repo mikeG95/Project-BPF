@@ -56,6 +56,7 @@ Route::middleware(['auth', 'role:owner'])
     ->name('owner.')
     ->group(function () {
 
+        // Dashboard Pemilik
         Route::get('/', function () {
 
             $totalBarang = Produk::count();
@@ -140,6 +141,10 @@ Route::middleware(['auth', 'role:petugas'])
             ));
 
         })->name('dashboard');
+
+        // Data Barang
+        Route::get('/barang', [PetugasStokController::class, 'index'])
+            ->name('barang.index');
 
         // Daftar Pesanan
         Route::get('/pesanan', [PetugasOrderController::class, 'index'])
