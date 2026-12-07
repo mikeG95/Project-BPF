@@ -7,6 +7,7 @@ use App\Models\Produk;
 use App\Models\Keranjang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 class CheckoutController extends Controller
@@ -15,7 +16,7 @@ class CheckoutController extends Controller
     public function index()
     {
         $cart = Keranjang::with('produk')
-            ->where('user_id', auth()->id())
+            ->where('user_id', Auth::id())
             ->get();
 
         if ($cart->isEmpty()) {
@@ -30,11 +31,25 @@ class CheckoutController extends Controller
                 continue;
             }
 
+            // Validasi jumlah kelipatan 5 untuk mode grosir
+            if (
+                session('jenis_pembelian') === 'grosir'
+                && $item->jumlah % 5 !== 0
+            ) {
+                return redirect()->route('pembeli.keranjang')
+                    ->with(
+                        'error',
+                        'Jumlah produk ' . $item->produk->nama_produk .
+                        ' harus kelipatan 5 untuk pembelian grosir.'
+                    );
+            }
+
             $total += $item->produk->harga * $item->jumlah;
         }
 
         return view('pembeli.checkout', compact('cart', 'total'));
     }
+
 
     // Menyimpan pesanan
     public function store(Request $request)
@@ -48,8 +63,8 @@ class CheckoutController extends Controller
         try {
             $pesanan = DB::transaction(function () use ($request) {
 
-                // Ambil keranjang milik pembeli yang sedang login
-                $cart = Keranjang::where('user_id', auth()->id())
+                // Mengambil keranjang milik pembeli yang sedang login
+                $cart = Keranjang::where('user_id', Auth::id())
                     ->get();
 
                 if ($cart->isEmpty()) {
@@ -61,19 +76,39 @@ class CheckoutController extends Controller
                 $total = 0;
                 $produkList = [];
 
-                // Periksa stok dan hitung harga terbaru
+                // Memeriksa stok dan menghitung harga terbaru
                 foreach ($cart as $item) {
+
                     $produk = Produk::whereKey($item->produk_id)
                         ->lockForUpdate()
                         ->firstOrFail();
 
-                    if ($item->jumlah < 1 || $item->jumlah > $produk->stok) {
+                    // Memeriksa jumlah dan stok produk
+                    if (
+                        $item->jumlah < 1 ||
+                        $item->jumlah > $produk->stok
+                    ) {
                         throw ValidationException::withMessages([
-                            'cart' => 'Stok ' . $produk->nama_produk . ' tidak mencukupi.',
+                            'cart' => 'Stok ' . $produk->nama_produk .
+                                ' tidak mencukupi.',
                         ]);
                     }
 
+                    // Validasi kelipatan 5 untuk setiap produk
+                    if (
+                        session('jenis_pembelian') === 'grosir'
+                        && $item->jumlah % 5 !== 0
+                    ) {
+                        throw ValidationException::withMessages([
+                            'cart' => 'Jumlah produk ' .
+                                $produk->nama_produk .
+                                ' harus kelipatan 5 untuk pembelian grosir.',
+                        ]);
+                    }
+
+                    // Menghitung subtotal
                     $subtotal = $produk->harga * $item->jumlah;
+
                     $total += $subtotal;
 
                     $produkList[] = [
@@ -83,9 +118,9 @@ class CheckoutController extends Controller
                     ];
                 }
 
-                // Buat pesanan
+                // Membuat data pesanan
                 $pesanan = Pesanan::create([
-                    'user_id' => auth()->id(),
+                    'user_id' => Auth::id(),
                     'nama_pembeli' => $request->nama_pembeli,
                     'no_hp' => $request->no_hp,
                     'alamat' => $request->alamat,
@@ -94,12 +129,13 @@ class CheckoutController extends Controller
                     'status_pembayaran' => 'Belum Bayar',
                 ]);
 
-                // Simpan detail pesanan dan kurangi stok
+                // Menyimpan detail pesanan dan mengurangi stok
                 foreach ($produkList as $item) {
+
                     $produk = $item['produk'];
 
                     $pesanan->detailPesanan()->create([
-                        'produk_id' => $produk->id,
+                        'produk_id' => $produk->getKey(),
                         'nama_produk' => $produk->nama_produk,
                         'harga' => $produk->harga,
                         'jumlah' => $item['jumlah'],
@@ -109,20 +145,22 @@ class CheckoutController extends Controller
                     $produk->decrement('stok', $item['jumlah']);
                 }
 
-                // Hapus keranjang setelah pesanan berhasil dibuat
-                Keranjang::where('user_id', auth()->id())->delete();
+                // Menghapus keranjang setelah pesanan berhasil dibuat
+                Keranjang::where('user_id', Auth::id())->delete();
 
                 return $pesanan;
             });
 
             return redirect()
-                ->route('pembeli.pesanan.sukses', $pesanan->id)
+                ->route('pembeli.pesanan.sukses', $pesanan->getKey())
                 ->with('success', 'Pesanan berhasil dibuat!');
 
         } catch (ValidationException $e) {
+
             throw $e;
 
         } catch (\Exception $e) {
+
             report($e);
 
             return back()
@@ -131,11 +169,12 @@ class CheckoutController extends Controller
         }
     }
 
-    // Halaman pesanan berhasil
+
+    // Menampilkan halaman pesanan berhasil
     public function sukses($id)
     {
         $pesanan = Pesanan::with('detailPesanan')
-            ->where('user_id', auth()->id())
+            ->where('user_id', Auth::id())
             ->findOrFail($id);
 
         return view('pembeli.pesanan-sukses', compact('pesanan'));

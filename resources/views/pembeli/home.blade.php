@@ -5,6 +5,10 @@
 
 @section('content')
 
+@php
+    $modeBelanja = session('jenis_pembelian');
+@endphp
+
 <!-- HERO SECTION -->
 <section class="py-5" style="background:#EAF0F7;">
 
@@ -47,6 +51,41 @@
 
         </div>
     </div>
+
+</section>
+
+
+<!-- STATUS MODE BELANJA -->
+<section class="container mt-4">
+
+    @if($modeBelanja)
+
+        <div class="alert {{ $modeBelanja == 'grosir' ? 'alert-warning' : 'alert-primary' }} d-flex align-items-center justify-content-between flex-wrap gap-2">
+
+            <div>
+                <i class="bi {{ $modeBelanja == 'grosir' ? 'bi-box-seam' : 'bi-cart3' }} fs-4 me-2"></i>
+
+                <strong>
+                    Kamu sedang berbelanja dengan mode
+                    {{ strtoupper($modeBelanja) }}
+                </strong>
+
+                <div class="small mt-1">
+                    @if($modeBelanja == 'grosir')
+                        Mode grosir dipilih. Ketentuan minimum pembelian akan diterapkan saat fitur grosir diaktifkan.
+                    @else
+                        Mode eceran dipilih. Pembayaran penuh 100% berlaku pada ketentuan eceran.
+                    @endif
+                </div>
+            </div>
+
+            <span class="badge {{ $modeBelanja == 'grosir' ? 'bg-warning text-dark' : 'bg-primary' }} px-3 py-2">
+                MODE {{ strtoupper($modeBelanja) }}
+            </span>
+
+        </div>
+
+    @endif
 
 </section>
 
@@ -162,7 +201,7 @@
                         {{ $item['harga'] }}
                     </h5>
 
-                    <a href="#"
+                    <a href="{{ route('pembeli.produk') }}"
                        class="btn btn-outline-primary w-100 btn-sm mt-2">
                         Lihat Detail
                     </a>
@@ -178,5 +217,185 @@
     </div>
 
 </section>
+
+
+<!-- MODAL PILIH JENIS PEMBELIAN -->
+@if(!$modeBelanja)
+
+<div class="modal fade"
+     id="modalJenisPembelian"
+     tabindex="-1"
+     data-bs-backdrop="static"
+     data-bs-keyboard="false">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow rounded-4">
+
+            <div class="modal-header border-0 pb-0">
+
+                <div>
+                    <h4 class="fw-bold mb-1">
+                        Selamat Datang di Bangun Jaya!
+                    </h4>
+
+                    <p class="text-secondary mb-0">
+                        Pilih jenis pembelian sebelum mulai berbelanja.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="modal-body pt-4">
+
+                <div class="row g-3">
+
+                    <!-- ECERAN -->
+                    <div class="col-6">
+
+                        <form action="{{ route('pembeli.pilih-jenis-pembelian') }}"
+                              method="POST">
+
+                            @csrf
+
+                            <input type="hidden"
+                                   name="jenis_pembelian"
+                                   value="eceran">
+
+                            <button type="submit"
+                                    class="btn btn-outline-primary w-100 p-3 rounded-4 h-100">
+
+                                <i class="bi bi-cart3 fs-1"></i>
+
+                                <h5 class="fw-bold mt-3">
+                                    Eceran
+                                </h5>
+
+                                <p class="small mb-2">
+                                    Pembelian satuan atau jumlah kecil.
+                                </p>
+
+                                <span class="badge bg-success">
+                                    Bayar 100%
+                                </span>
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+
+                    <!-- GROSIR -->
+                    <div class="col-6">
+
+                        <form action="{{ route('pembeli.pilih-jenis-pembelian') }}"
+                              method="POST">
+
+                            @csrf
+
+                            <input type="hidden"
+                                   name="jenis_pembelian"
+                                   value="grosir">
+
+                            <button type="submit"
+                                    class="btn btn-outline-warning w-100 p-3 rounded-4 h-100">
+
+                                <i class="bi bi-box-seam fs-1"></i>
+
+                                <h5 class="fw-bold mt-3">
+                                    Grosir
+                                </h5>
+
+                                <p class="small mb-2">
+                                    Pembelian dalam jumlah besar.
+                                </p>
+
+                                <span class="badge bg-warning text-dark">
+                                    DP 50%
+                                </span>
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+                <p class="text-secondary text-center small mt-3 mb-0">
+                    Kamu dapat mengganti mode belanja melalui header.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@endif
+
+
+<!-- NOTIFIKASI -->
+@if(session('success'))
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3"
+     style="z-index:1100;">
+
+    <div id="notifikasiMode"
+         class="toast align-items-center text-bg-success border-0"
+         role="alert">
+
+        <div class="d-flex">
+
+            <div class="toast-body">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                {{ session('success') }}
+            </div>
+
+            <button type="button"
+                    class="btn-close btn-close-white me-2 m-auto"
+                    data-bs-dismiss="toast">
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+@endif
+
+
+<!-- SCRIPT MODAL DAN NOTIFIKASI -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // Modal pilihan pembelian
+    const modalElement = document.getElementById('modalJenisPembelian');
+
+    if (modalElement && typeof bootstrap !== 'undefined') {
+
+        const modal = new bootstrap.Modal(modalElement);
+
+        modal.show();
+
+    }
+
+    // Toast notifikasi
+    const toastElement = document.getElementById('notifikasiMode');
+
+    if (toastElement && typeof bootstrap !== 'undefined') {
+
+        const toast = new bootstrap.Toast(toastElement);
+
+        toast.show();
+
+    }
+
+});
+</script>
 
 @endsection

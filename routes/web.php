@@ -2,6 +2,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 use App\Models\Produk;
 
 use App\Http\Controllers\ProdukController;
@@ -55,7 +56,6 @@ Route::middleware(['auth', 'role:owner'])
     ->name('owner.')
     ->group(function () {
 
-        // Dashboard Pemilik
         Route::get('/', function () {
 
             $totalBarang = Produk::count();
@@ -181,6 +181,25 @@ Route::middleware(['auth', 'role:pembeli'])
         Route::get('/', function () {
             return view('pembeli.home');
         })->name('home');
+
+        // Pilih dan Ganti Jenis Pembelian
+        Route::post('/pilih-jenis-pembelian', function (Request $request) {
+
+            $request->validate([
+                'jenis_pembelian' => 'required|in:eceran,grosir',
+            ]);
+
+            session([
+                'jenis_pembelian' => $request->jenis_pembelian
+            ]);
+
+            return redirect()->back()->with(
+                'success',
+                'Mode belanja berhasil diubah menjadi ' .
+                strtoupper($request->jenis_pembelian) . '!'
+            );
+
+        })->name('pilih-jenis-pembelian');
 
         // Profil Pembeli
         Route::get('/profil', [ProfileController::class, 'index'])

@@ -24,9 +24,14 @@ class CartController extends Controller
             }
         }
 
-        return view('pembeli.keranjang', compact('cart', 'total'));
-    }
+        $modeBelanja = session('jenis_pembelian');
 
+        return view('pembeli.keranjang', compact(
+            'cart',
+            'total',
+            'modeBelanja'
+        ));
+    }
 
     // Menambahkan produk ke keranjang
     public function add(Request $request, $id)
@@ -37,33 +42,43 @@ class CartController extends Controller
 
         $produk = Produk::findOrFail($id);
 
-        // Memeriksa stok produk
         if ($produk->stok < 1) {
             return back()->with('error', 'Produk sedang habis!');
         }
 
         $jumlah = (int) $request->jumlah;
 
-        // Memeriksa produk yang sudah ada di keranjang
         $keranjang = Keranjang::where('user_id', Auth::id())
             ->where('produk_id', $id)
             ->first();
 
         $jumlahSekarang = $keranjang ? $keranjang->jumlah : 0;
+        $jumlahAkhir = $jumlahSekarang + $jumlah;
 
-        // Memeriksa jumlah pembelian dengan stok
-        if (($jumlahSekarang + $jumlah) > $produk->stok) {
+        // Validasi kelipatan 5 untuk mode grosir
+        if (
+            session('jenis_pembelian') === 'grosir'
+            && $jumlahAkhir % 5 !== 0
+        ) {
+            return back()->with(
+                'error',
+                'Pembelian grosir untuk ' . $produk->nama_produk .
+                ' harus berjumlah kelipatan 5. Contoh: 5, 10, 15, dan seterusnya.'
+            );
+        }
+
+        // Memeriksa stok
+        if ($jumlahAkhir > $produk->stok) {
             return back()->with('error', 'Jumlah melebihi stok produk!');
         }
 
-        // Menyimpan produk ke keranjang
         Keranjang::updateOrCreate(
             [
                 'user_id' => Auth::id(),
                 'produk_id' => $id,
             ],
             [
-                'jumlah' => $jumlahSekarang + $jumlah,
+                'jumlah' => $jumlahAkhir,
             ]
         );
 
@@ -72,7 +87,6 @@ class CartController extends Controller
             'Produk berhasil ditambahkan ke keranjang!'
         );
     }
-
 
     // Mengubah jumlah produk
     public function update(Request $request, $id)
@@ -87,12 +101,23 @@ class CartController extends Controller
 
         $produk = Produk::findOrFail($id);
 
-        // Memeriksa stok produk
         if ($produk->stok < 1) {
             return back()->with('error', 'Produk sedang habis!');
         }
 
         $jumlah = (int) $request->jumlah;
+
+        // Validasi kelipatan 5 untuk mode grosir
+        if (
+            session('jenis_pembelian') === 'grosir'
+            && $jumlah % 5 !== 0
+        ) {
+            return back()->with(
+                'error',
+                'Jumlah ' . $produk->nama_produk .
+                ' harus berjumlah kelipatan 5. Contoh: 5, 10, 15, dan seterusnya.'
+            );
+        }
 
         if ($jumlah > $produk->stok) {
             return back()->with('error', 'Jumlah melebihi stok produk!');
@@ -107,7 +132,6 @@ class CartController extends Controller
             'Jumlah produk berhasil diperbarui!'
         );
     }
-
 
     // Menghapus produk dari keranjang
     public function remove($id)
