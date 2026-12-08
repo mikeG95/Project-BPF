@@ -19,6 +19,33 @@
     } elseif ($akhir) {
         $periode = 'Hingga ' . \Carbon\Carbon::parse($akhir)->translatedFormat('d M Y');
     }
+
+    /* ---- Siapkan data chart dari $pesanans ---- */
+    $chartRows = $pesanans
+        ->groupBy(fn($p) => $p->created_at->format('Y-m-d'))
+        ->sortKeys();
+
+    if ($chartRows->count() > 60) {
+        // Aggregate per bulan kalau rentang terlalu panjang
+        $chartPoints = $pesanans
+            ->groupBy(fn($p) => $p->created_at->format('Y-m'))
+            ->sortKeys()
+            ->map(fn($g, $key) => [
+                'label'   => \Carbon\Carbon::createFromFormat('Y-m', $key)->translatedFormat('M Y'),
+                'revenue' => (float) $g->sum('total_harga'),
+            ])
+            ->values();
+    } else {
+        $chartPoints = $chartRows
+            ->map(fn($g, $date) => [
+                'label'   => \Carbon\Carbon::parse($date)->translatedFormat('d M'),
+                'revenue' => (float) $g->sum('total_harga'),
+            ])
+            ->values();
+    }
+
+    $chartAvg  = $chartPoints->count() > 0 ? (float) $chartPoints->avg('revenue') : 0;
+    $chartPeak = $chartPoints->sortByDesc('revenue')->first();
 @endphp
 
 <style>
@@ -60,11 +87,7 @@
         align-items: end;
     }
 
-    .rpt-field {
-        display: flex;
-        flex-direction: column;
-        gap: 7px;
-    }
+    .rpt-field { display: flex; flex-direction: column; gap: 7px; }
 
     .rpt-field label {
         font-size: 10.5px;
@@ -92,10 +115,7 @@
         box-shadow: 0 0 0 4px rgba(23,54,93,.08);
     }
 
-    .rpt-btn-group {
-        display: flex;
-        gap: 8px;
-    }
+    .rpt-btn-group { display: flex; gap: 8px; }
 
     .rpt-btn {
         display: inline-flex;
@@ -116,11 +136,7 @@
 
     .rpt-btn svg { width: 15px; height: 15px; }
 
-    .rpt-btn--primary {
-        background: var(--kura-primary);
-        color: #fff;
-    }
-
+    .rpt-btn--primary { background: var(--kura-primary); color: #fff; }
     .rpt-btn--primary:hover {
         background: var(--kura-primary-dark);
         color: #fff;
@@ -133,7 +149,6 @@
         border-color: var(--kura-border);
         color: var(--kura-ink);
     }
-
     .rpt-btn--ghost:hover {
         background: #F2EFE8;
         color: var(--kura-ink);
@@ -198,9 +213,7 @@
         color: var(--kura-accent);
     }
 
-    .rpt-header__period strong {
-        font-weight: 600;
-    }
+    .rpt-header__period strong { font-weight: 600; }
 
     /* ============ SUMMARY ============ */
     .rpt-summary {
@@ -260,14 +273,99 @@
 
     .rpt-summary__icon svg { width: 22px; height: 22px; }
 
-    .rpt-summary__card--trx .rpt-summary__icon {
-        background: #E7F2EC;
-        color: #2F6B4F;
+    .rpt-summary__card--trx .rpt-summary__icon { background: #E7F2EC; color: #2F6B4F; }
+    .rpt-summary__card--income .rpt-summary__icon { background: var(--kura-accent-soft); color: var(--kura-accent); }
+
+    /* ============ CHART CARD ============ */
+    .rpt-chart {
+        background: var(--kura-surface);
+        border: 1px solid var(--kura-border);
+        border-radius: 14px;
+        padding: 22px;
+        margin-bottom: 24px;
     }
 
-    .rpt-summary__card--income .rpt-summary__icon {
-        background: var(--kura-accent-soft);
-        color: var(--kura-accent);
+    .rpt-chart__head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .rpt-chart__title h3 {
+        font-family: 'Fraunces', Georgia, serif;
+        font-weight: 600;
+        font-size: 17px;
+        letter-spacing: -.01em;
+        color: var(--kura-ink);
+        margin: 0 0 4px;
+        line-height: 1.25;
+    }
+
+    .rpt-chart__title p {
+        font-size: 12px;
+        color: var(--kura-ink-muted);
+        margin: 0;
+    }
+
+    .rpt-chart__chips {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .rpt-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 12px 7px 10px;
+        background: #FAF8F3;
+        border: 1px solid var(--kura-border);
+        border-radius: 10px;
+        font-size: 11.5px;
+        line-height: 1.3;
+        white-space: nowrap;
+    }
+
+    .rpt-chip__label {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--kura-ink-muted);
+        display: block;
+    }
+
+    .rpt-chip__value {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--kura-ink);
+        font-feature-settings: "tnum";
+        display: block;
+        margin-top: 1px;
+    }
+
+    .rpt-chip__dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .rpt-chip__dot--copper { background: var(--kura-accent); }
+    .rpt-chip__dot--navy   { background: var(--kura-primary); }
+
+    .rpt-chart__canvas {
+        position: relative;
+        height: 280px;
+        width: 100%;
+    }
+
+    @media (max-width: 640px) {
+        .rpt-chart__canvas { height: 240px; }
+        .rpt-chart__head { flex-direction: column; align-items: stretch; }
     }
 
     /* ============ TABLE CARD ============ */
@@ -329,10 +427,7 @@
     }
 
     /* ============ TABLE ============ */
-    .rpt-table {
-        width: 100%;
-        border-collapse: collapse;
-    }
+    .rpt-table { width: 100%; border-collapse: collapse; }
 
     .rpt-table thead th {
         font-size: 10.5px;
@@ -375,10 +470,7 @@
         font-feature-settings: "tnum";
     }
 
-    .rpt-table__customer {
-        font-weight: 600;
-        color: var(--kura-ink);
-    }
+    .rpt-table__customer { font-weight: 600; color: var(--kura-ink); }
 
     .rpt-table__date {
         display: inline-flex;
@@ -389,12 +481,7 @@
         white-space: nowrap;
     }
 
-    .rpt-table__date svg {
-        width: 12px;
-        height: 12px;
-        opacity: .7;
-        flex-shrink: 0;
-    }
+    .rpt-table__date svg { width: 12px; height: 12px; opacity: .7; flex-shrink: 0; }
 
     .rpt-table__amount {
         font-weight: 600;
@@ -454,59 +541,34 @@
         line-height: 1.55;
     }
 
-    /* ============ PRINT FOOTER ============ */
-    .rpt-print-footer {
-        display: none;
-    }
+    .rpt-print-footer { display: none; }
 
     /* ============ RESPONSIVE ============ */
     @media (max-width: 768px) {
-        .rpt-filter__form {
-            grid-template-columns: 1fr;
-        }
-
-        .rpt-btn-group {
-            width: 100%;
-        }
-
+        .rpt-filter__form { grid-template-columns: 1fr; }
+        .rpt-btn-group { width: 100%; }
         .rpt-btn { flex: 1; }
-
-        .rpt-summary {
-            grid-template-columns: 1fr;
-        }
-
+        .rpt-summary { grid-template-columns: 1fr; }
         .rpt-header__company { font-size: 16px; }
-        .rpt-header__title   { font-size: 11px; letter-spacing: .22em; }
-
+        .rpt-header__title { font-size: 11px; letter-spacing: .22em; }
         .rpt-table thead th,
         .rpt-table tbody td { padding: 12px 14px; }
-
         .rpt-table thead th:nth-child(5),
         .rpt-table tbody td:nth-child(5) { display: none; }
     }
 
     /* ============ PRINT ============ */
     @media print {
-        @page {
-            size: A4 portrait;
-            margin: 12mm;
-        }
+        @page { size: A4 portrait; margin: 12mm; }
 
-        /* Sembunyikan chrome layout + elemen interaktif */
         .no-print,
         .owner-sidebar,
         .owner-topbar,
         .owner-menu-toggle,
         .owner-backdrop { display: none !important; }
 
-        .owner-main {
-            margin-left: 0 !important;
-            width: 100% !important;
-        }
-
-        .owner-content {
-            padding: 0 !important;
-        }
+        .owner-main { margin-left: 0 !important; width: 100% !important; }
+        .owner-content { padding: 0 !important; }
 
         body {
             background: #fff !important;
@@ -525,9 +587,8 @@
         }
 
         .rpt-header::before { display: none; }
-
         .rpt-header__company { font-size: 15px; }
-        .rpt-header__title   { font-size: 11px; color: #333; }
+        .rpt-header__title { font-size: 11px; color: #333; }
 
         .rpt-header__period {
             background: transparent;
@@ -539,10 +600,7 @@
 
         .rpt-header__period svg { display: none; }
 
-        .rpt-summary {
-            gap: 10px;
-            margin-bottom: 16px;
-        }
+        .rpt-summary { gap: 10px; margin-bottom: 16px; }
 
         .rpt-summary__card {
             border: 1px solid #999 !important;
@@ -555,12 +613,25 @@
 
         .rpt-summary__value { font-size: 17px; }
         .rpt-summary__label { font-size: 10px; color: #555; }
-        .rpt-summary__icon  { display: none; }
+        .rpt-summary__icon { display: none; }
 
-        .rpt-panel {
-            border: none;
+        /* Chart saat cetak */
+        .rpt-chart {
+            border: 1px solid #999 !important;
             border-radius: 0;
+            padding: 12px !important;
+            box-shadow: none !important;
+            break-inside: avoid;
+            margin-bottom: 16px;
         }
+
+        .rpt-chart__head { margin-bottom: 10px; }
+        .rpt-chart__title h3 { font-size: 13px; }
+        .rpt-chart__title p { font-size: 10px; color: #555; }
+        .rpt-chart__chips { display: none; }
+        .rpt-chart__canvas { height: 220px !important; }
+
+        .rpt-panel { border: none; border-radius: 0; }
 
         .rpt-panel__head {
             padding: 0 0 8px;
@@ -569,7 +640,7 @@
         }
 
         .rpt-panel__head h3 { font-size: 13px; }
-        .rpt-panel__head p  { display: none; }
+        .rpt-panel__head p { display: none; }
 
         .rpt-table thead th {
             background: #eee !important;
@@ -594,10 +665,17 @@
         }
 
         .rpt-table__date svg { display: none; }
-        .rpt-pill { border: none !important; background: transparent !important; padding: 0; color: #000; }
+
+        .rpt-pill {
+            border: none !important;
+            background: transparent !important;
+            padding: 0;
+            color: #000;
+        }
+
         .rpt-pill::before { display: none; }
 
-        tr, .rpt-summary__card { break-inside: avoid; }
+        tr, .rpt-summary__card, .rpt-chart { break-inside: avoid; }
 
         .rpt-print-footer {
             display: block;
@@ -708,6 +786,42 @@
 
 </div>
 
+{{-- ============ CHART ============ --}}
+@if($chartPoints->count() > 0)
+<div class="rpt-chart">
+    <div class="rpt-chart__head">
+        <div class="rpt-chart__title">
+            <h3>Tren Penjualan</h3>
+            <p>Pendapatan dari transaksi selesai sepanjang periode.</p>
+        </div>
+
+        <div class="rpt-chart__chips">
+            <span class="rpt-chip">
+                <span class="rpt-chip__dot rpt-chip__dot--copper"></span>
+                <div>
+                    <span class="rpt-chip__label">Rata-rata</span>
+                    <span class="rpt-chip__value">Rp{{ number_format($chartAvg, 0, ',', '.') }}</span>
+                </div>
+            </span>
+
+            @if($chartPeak)
+            <span class="rpt-chip">
+                <span class="rpt-chip__dot rpt-chip__dot--navy"></span>
+                <div>
+                    <span class="rpt-chip__label">Puncak · {{ $chartPeak['label'] }}</span>
+                    <span class="rpt-chip__value">Rp{{ number_format($chartPeak['revenue'], 0, ',', '.') }}</span>
+                </div>
+            </span>
+            @endif
+        </div>
+    </div>
+
+    <div class="rpt-chart__canvas">
+        <canvas id="salesChart"></canvas>
+    </div>
+</div>
+@endif
+
 {{-- ============ TABLE ============ --}}
 <div class="rpt-panel">
 
@@ -801,3 +915,101 @@
 </div>
 
 @endsection
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+@if($chartPoints->count() > 0)
+<script>
+(function () {
+    var canvas = document.getElementById('salesChart');
+    if (!canvas || typeof Chart === 'undefined') return;
+
+    var ctx = canvas.getContext('2d');
+
+    var gradient = ctx.createLinearGradient(0, 0, 0, 320);
+    gradient.addColorStop(0, 'rgba(184,115,51,.28)');
+    gradient.addColorStop(0.6, 'rgba(184,115,51,.08)');
+    gradient.addColorStop(1, 'rgba(184,115,51,0)');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {!! $chartPoints->pluck('label')->toJson() !!},
+            datasets: [{
+                label: 'Pendapatan',
+                data: {!! $chartPoints->pluck('revenue')->toJson() !!},
+                borderColor: '#B87333',
+                backgroundColor: gradient,
+                borderWidth: 2.5,
+                fill: true,
+                tension: 0.35,
+                pointBackgroundColor: '#FFFFFF',
+                pointBorderColor: '#B87333',
+                pointBorderWidth: 2,
+                pointRadius: 4,
+                pointHoverRadius: 7,
+                pointHoverBackgroundColor: '#B87333',
+                pointHoverBorderColor: '#FFFFFF',
+                pointHoverBorderWidth: 3,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 700, easing: 'easeOutCubic' },
+            interaction: { intersect: false, mode: 'index' },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#1C2B33',
+                    padding: 12,
+                    cornerRadius: 10,
+                    displayColors: false,
+                    titleColor: '#F7F5F1',
+                    bodyColor: '#F7F5F1',
+                    titleFont: { family: 'Inter', size: 12, weight: '600' },
+                    bodyFont:  { family: 'Inter', size: 13, weight: '500' },
+                    callbacks: {
+                        label: function (item) {
+                            return 'Rp ' + new Intl.NumberFormat('id-ID').format(item.parsed.y);
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    border: { display: false },
+                    ticks: {
+                        color: '#5D6C7B',
+                        font: { family: 'Inter', size: 11 },
+                        maxRotation: 0,
+                        autoSkip: true,
+                        maxTicksLimit: 8,
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    border: { display: false },
+                    grid: { color: '#EFEBE3', drawTicks: false },
+                    ticks: {
+                        color: '#5D6C7B',
+                        font: { family: 'Inter', size: 11 },
+                        padding: 8,
+                        maxTicksLimit: 6,
+                        callback: function (v) {
+                            if (v >= 1e9) return 'Rp ' + (v / 1e9).toFixed(1) + 'M';
+                            if (v >= 1e6) return 'Rp ' + (v / 1e6).toFixed(1) + 'jt';
+                            if (v >= 1e3) return 'Rp ' + Math.round(v / 1e3) + 'rb';
+                            return 'Rp ' + v;
+                        }
+                    }
+                }
+            }
+        }
+    });
+})();
+</script>
+@endif
+@endpush
