@@ -131,8 +131,8 @@ class PembayaranController extends Controller
 
                 $pesanan->status_pembayaran =
                     $totalBaru >= $pesanan->total_harga
-                        ? 'Lunas'
-                        : 'DP';
+                    ? 'Lunas'
+                    : 'DP';
 
                 $pesanan->save();
             });
@@ -153,7 +153,6 @@ class PembayaranController extends Controller
                     'success',
                     'Pembayaran simulasi berhasil disimpan. Pesanan masuk ke proses.'
                 );
-
         } catch (\Exception $e) {
 
             return redirect()
@@ -239,8 +238,8 @@ class PembayaranController extends Controller
 
             $pesanan->status_pembayaran =
                 $totalBaru >= $pesanan->total_harga
-                    ? 'Lunas'
-                    : 'DP';
+                ? 'Lunas'
+                : 'DP';
 
             $pesanan->save();
         });
@@ -251,5 +250,40 @@ class PembayaranController extends Controller
                 'success',
                 'Pembayaran berhasil dicatat dan pesanan masuk proses!'
             );
+    }
+
+
+    // ==========================================
+    // DAFTAR TAGIHAN PEMBAYARAN PETUGAS
+    // ==========================================
+
+    public function daftar()
+    {
+        $pesanans = Pesanan::with('pembayarans')
+            ->whereIn('status_pembayaran', [
+                'Belum Bayar',
+                'COD',
+                'DP'
+            ])
+            ->withSum('pembayarans', 'jumlah_bayar')
+            ->latest()
+            ->paginate(10);
+
+        $jumlahTagihan = Pesanan::whereIn('status_pembayaran', [
+            'Belum Bayar',
+            'COD',
+            'DP'
+        ])->count();
+
+        $jumlahCOD = Pesanan::where('status_pembayaran', 'COD')->count();
+
+        $jumlahDP = Pesanan::where('status_pembayaran', 'DP')->count();
+
+        return view('petugas.pembayaran.index', compact(
+            'pesanans',
+            'jumlahTagihan',
+            'jumlahCOD',
+            'jumlahDP'
+        ));
     }
 }

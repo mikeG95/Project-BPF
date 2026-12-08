@@ -215,6 +215,9 @@ Route::middleware(['auth', 'role:petugas'])
         Route::post('/pesanan/{id}/pembayaran', [PembayaranController::class, 'store'])
             ->name('pesanan.pembayaran.store');
 
+        Route::get('/pembayaran', [PembayaranController::class, 'daftar'])
+            ->name('pembayaran.index');
+
 
         // DATA PELANGGAN
         Route::get('/pelanggan', [PetugasPelangganController::class, 'index'])
@@ -319,5 +322,4 @@ Route::middleware(['auth', 'role:pembeli'])
         // PESANAN BERHASIL (jika masih digunakan)
         Route::get('/pesanan/{id}/sukses', [CheckoutController::class, 'sukses'])
             ->name('pesanan.sukses');
-            
     });

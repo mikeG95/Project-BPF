@@ -1,3 +1,4 @@
+```blade
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -9,29 +10,32 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link href="{{ asset('css/toko.css') }}" rel="stylesheet">
 
     <style>
         :root {
-            --kura-ink:           #1C2B33;
-            --kura-ink-muted:     #5D6C7B;
-            --kura-canvas:        #F7F5F1;
-            --kura-surface:       #FFFFFF;
-            --kura-border:        #E4E0D9;
-            --kura-primary:       #17365D;
-            --kura-primary-dark:  #12283F;
-            --kura-accent:        #B87333;
-            --kura-accent-soft:   #F3E6DA;
-            --kura-danger:        #B4453A;
-            --kura-radius:        12px;
-            --kura-shadow-sm:     0 1px 2px rgba(28,43,51,.05);
-            --kura-shadow:        0 1px 2px rgba(28,43,51,.04), 0 8px 24px rgba(28,43,51,.06);
-            --petugas-sidebar-w:  264px;
+            --kura-ink: #1C2B33;
+            --kura-ink-muted: #5D6C7B;
+            --kura-canvas: #F7F5F1;
+            --kura-surface: #FFFFFF;
+            --kura-border: #E4E0D9;
+            --kura-primary: #17365D;
+            --kura-primary-dark: #12283F;
+            --kura-accent: #B87333;
+            --kura-accent-soft: #F3E6DA;
+            --kura-danger: #B4453A;
+            --kura-radius: 12px;
+            --kura-shadow-sm: 0 1px 2px rgba(28,43,51,.05);
+            --kura-shadow: 0 1px 2px rgba(28,43,51,.04), 0 8px 24px rgba(28,43,51,.06);
+            --petugas-sidebar-w: 264px;
         }
 
-        *, *::before, *::after { box-sizing: border-box; }
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
 
         html, body {
             margin: 0;
@@ -48,7 +52,7 @@
             line-height: 1.55;
         }
 
-        /* ============ SIDEBAR ============ */
+        /* SIDEBAR */
         .petugas-sidebar {
             position: fixed;
             top: 0;
@@ -65,13 +69,16 @@
             transition: transform .25s cubic-bezier(.2,.8,.2,1);
         }
 
-        .petugas-sidebar::-webkit-scrollbar { width: 6px; }
+        .petugas-sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
         .petugas-sidebar::-webkit-scrollbar-thumb {
             background: rgba(255,255,255,.12);
             border-radius: 3px;
         }
 
-        /* ---- Brand ---- */
+        /* BRAND */
         .petugas-brand {
             display: flex;
             align-items: center;
@@ -93,7 +100,10 @@
             flex-shrink: 0;
         }
 
-        .petugas-brand__mark svg { width: 24px; height: 24px; }
+        .petugas-brand__mark svg {
+            width: 24px;
+            height: 24px;
+        }
 
         .petugas-brand__text {
             display: flex;
@@ -119,7 +129,7 @@
             font-weight: 500;
         }
 
-        /* ---- Role pill ---- */
+        /* ROLE */
         .petugas-role {
             display: inline-flex;
             align-items: center;
@@ -137,9 +147,12 @@
             align-self: flex-start;
         }
 
-        .petugas-role svg { width: 13px; height: 13px; }
+        .petugas-role svg {
+            width: 13px;
+            height: 13px;
+        }
 
-        /* ---- Menu ---- */
+        /* MENU */
         .petugas-menu {
             display: flex;
             flex-direction: column;
@@ -202,7 +215,7 @@
             background: var(--kura-accent);
         }
 
-        /* ---- User card ---- */
+        /* USER CARD */
         .petugas-user {
             margin-top: auto;
             padding-top: 18px;
@@ -230,7 +243,10 @@
             flex-shrink: 0;
         }
 
-        .petugas-user__avatar svg { width: 18px; height: 18px; }
+        .petugas-user__avatar svg {
+            width: 18px;
+            height: 18px;
+        }
 
         .petugas-user__info {
             display: flex;
@@ -272,7 +288,10 @@
             transition: all .18s ease;
         }
 
-        .petugas-logout svg { width: 16px; height: 16px; }
+        .petugas-logout svg {
+            width: 16px;
+            height: 16px;
+        }
 
         .petugas-logout:hover {
             background: rgba(180,69,58,.18);
@@ -280,7 +299,7 @@
             color: #fff;
         }
 
-        /* ============ MAIN ============ */
+        /* MAIN */
         .petugas-main {
             margin-left: var(--petugas-sidebar-w);
             min-height: 100vh;
@@ -288,7 +307,7 @@
             flex-direction: column;
         }
 
-        /* ---- Topbar ---- */
+        /* TOPBAR */
         .petugas-topbar {
             position: sticky;
             top: 0;
@@ -369,15 +388,18 @@
             flex-shrink: 0;
         }
 
-        .petugas-topbar__avatar svg { width: 18px; height: 18px; }
+        .petugas-topbar__avatar svg {
+            width: 18px;
+            height: 18px;
+        }
 
-        /* ---- Content ---- */
+        /* CONTENT */
         .petugas-content {
             flex: 1;
             padding: 28px 32px 40px;
         }
 
-        /* ---- Menu toggle (mobile) ---- */
+        /* MOBILE MENU */
         .petugas-menu-toggle {
             display: none;
             width: 40px;
@@ -393,10 +415,16 @@
             transition: background .15s ease;
         }
 
-        .petugas-menu-toggle:hover { background: #f2efe8; }
-        .petugas-menu-toggle svg { width: 20px; height: 20px; }
+        .petugas-menu-toggle:hover {
+            background: #f2efe8;
+        }
 
-        /* ---- Backdrop ---- */
+        .petugas-menu-toggle svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* BACKDROP */
         .petugas-backdrop {
             position: fixed;
             inset: 0;
@@ -412,38 +440,76 @@
             pointer-events: auto;
         }
 
-        /* ============ RESPONSIVE ============ */
+        /* RESPONSIVE */
         @media (max-width: 992px) {
             .petugas-sidebar {
                 transform: translateX(-100%);
                 box-shadow: 0 10px 40px rgba(0,0,0,.28);
             }
-            body.sidebar-open .petugas-sidebar { transform: translateX(0); }
-            body.sidebar-open { overflow: hidden; }
 
-            .petugas-main { margin-left: 0; }
-            .petugas-menu-toggle { display: inline-flex; }
-            .petugas-topbar { padding: 14px 20px; }
-            .petugas-content { padding: 20px 20px 32px; }
+            body.sidebar-open .petugas-sidebar {
+                transform: translateX(0);
+            }
+
+            body.sidebar-open {
+                overflow: hidden;
+            }
+
+            .petugas-main {
+                margin-left: 0;
+            }
+
+            .petugas-menu-toggle {
+                display: inline-flex;
+            }
+
+            .petugas-topbar {
+                padding: 14px 20px;
+            }
+
+            .petugas-content {
+                padding: 20px 20px 32px;
+            }
         }
 
         @media (max-width: 640px) {
-            .petugas-topbar__userinfo { display: none; }
-            .petugas-topbar__user { padding: 4px; }
-            .petugas-topbar__heading h1 { font-size: 18px; }
-            .petugas-topbar__heading p { display: none; }
-            .petugas-content { padding: 16px 16px 28px; }
+            .petugas-topbar__userinfo {
+                display: none;
+            }
+
+            .petugas-topbar__user {
+                padding: 4px;
+            }
+
+            .petugas-topbar__heading h1 {
+                font-size: 18px;
+            }
+
+            .petugas-topbar__heading p {
+                display: none;
+            }
+
+            .petugas-content {
+                padding: 16px 16px 28px;
+            }
         }
 
-        /* ============ PRINT ============ */
+        /* PRINT */
         @media print {
             .petugas-sidebar,
             .petugas-topbar,
             .petugas-menu-toggle,
-            .petugas-backdrop { display: none !important; }
+            .petugas-backdrop {
+                display: none !important;
+            }
 
-            .petugas-main { margin-left: 0 !important; }
-            .petugas-content { padding: 0 !important; }
+            .petugas-main {
+                margin-left: 0 !important;
+            }
+
+            .petugas-content {
+                padding: 0 !important;
+            }
         }
     </style>
 
@@ -452,34 +518,38 @@
 
 <body class="petugas-layout">
 
-{{-- Backdrop mobile --}}
+{{-- BACKDROP MOBILE --}}
 <div class="petugas-backdrop" id="petugasBackdrop" aria-hidden="true"></div>
 
-{{-- ============ SIDEBAR ============ --}}
+{{-- SIDEBAR --}}
 <aside class="petugas-sidebar no-print" id="petugasSidebar">
 
+    {{-- BRAND --}}
     <a href="{{ route('petugas.dashboard') }}" class="petugas-brand">
         <span class="petugas-brand__mark" aria-hidden="true">
-            {{-- Brick-pattern logo --}}
             <svg viewBox="0 0 24 24" fill="currentColor">
-                <rect x="1.5"   y="4"    width="6.5" height="4.5" rx="0.8"/>
-                <rect x="8.75"  y="4"    width="6.5" height="4.5" rx="0.8"/>
-                <rect x="16"    y="4"    width="6.5" height="4.5" rx="0.8"/>
-                <rect x="5"     y="9.5"  width="6.5" height="4.5" rx="0.8"/>
-                <rect x="12.25" y="9.5"  width="6.5" height="4.5" rx="0.8"/>
-                <rect x="1.5"   y="15"   width="6.5" height="4.5" rx="0.8"/>
-                <rect x="8.75"  y="15"   width="6.5" height="4.5" rx="0.8"/>
-                <rect x="16"    y="15"   width="6.5" height="4.5" rx="0.8"/>
+                <rect x="1.5" y="4" width="6.5" height="4.5" rx="0.8"/>
+                <rect x="8.75" y="4" width="6.5" height="4.5" rx="0.8"/>
+                <rect x="16" y="4" width="6.5" height="4.5" rx="0.8"/>
+                <rect x="5" y="9.5" width="6.5" height="4.5" rx="0.8"/>
+                <rect x="12.25" y="9.5" width="6.5" height="4.5" rx="0.8"/>
+                <rect x="1.5" y="15" width="6.5" height="4.5" rx="0.8"/>
+                <rect x="8.75" y="15" width="6.5" height="4.5" rx="0.8"/>
+                <rect x="16" y="15" width="6.5" height="4.5" rx="0.8"/>
             </svg>
         </span>
+
         <span class="petugas-brand__text">
             <span class="petugas-brand__name">Kura</span>
             <span class="petugas-brand__sub">Kulim Sejahtera</span>
         </span>
     </a>
 
+    {{-- ROLE --}}
     <span class="petugas-role">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
             <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
             <circle cx="9" cy="7" r="4"/>
             <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
@@ -488,13 +558,16 @@
         Petugas Panel
     </span>
 
+    {{-- NAVIGATION --}}
     <nav class="petugas-menu">
+
         <small class="petugas-menu__label">Menu Utama</small>
 
         {{-- DASHBOARD --}}
         <a href="{{ route('petugas.dashboard') }}"
            class="petugas-nav-item {{ request()->routeIs('petugas.dashboard') ? 'active' : '' }}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="3" y="3" width="7" height="7" rx="1.5"/>
                 <rect x="14" y="3" width="7" height="7" rx="1.5"/>
                 <rect x="3" y="14" width="7" height="7" rx="1.5"/>
@@ -506,7 +579,8 @@
         {{-- DATA BARANG --}}
         <a href="{{ route('petugas.barang.index') }}"
            class="petugas-nav-item {{ request()->routeIs('petugas.barang.*') ? 'active' : '' }}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3 7l9-4 9 4-9 4-9-4z"/>
                 <path d="M3 7v10l9 4 9-4V7"/>
                 <path d="M12 11v10"/>
@@ -517,7 +591,8 @@
         {{-- KATEGORI BARANG --}}
         <a href="{{ route('petugas.kategori.index') }}"
            class="petugas-nav-item {{ request()->routeIs('petugas.kategori.*') ? 'active' : '' }}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/>
                 <circle cx="7.5" cy="7.5" r="1.3"/>
             </svg>
@@ -527,7 +602,8 @@
         {{-- DATA PELANGGAN --}}
         <a href="{{ route('petugas.pelanggan.index') }}"
            class="petugas-nav-item {{ request()->routeIs('petugas.pelanggan.*') ? 'active' : '' }}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="9" cy="8" r="3.5"/>
                 <path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/>
                 <path d="M17 5.5a3 3 0 0 1 0 6"/>
@@ -539,7 +615,8 @@
         {{-- TRANSAKSI --}}
         <a href="{{ route('petugas.pesanan.index') }}"
            class="petugas-nav-item {{ request()->routeIs('petugas.pesanan.index', 'petugas.pesanan.show', 'petugas.pesanan.status') ? 'active' : '' }}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3z"/>
                 <path d="M9 8h6"/>
                 <path d="M9 12h6"/>
@@ -549,40 +626,50 @@
         </a>
 
         {{-- PEMBAYARAN --}}
-        @if(Route::has('petugas.pesanan.pembayaran'))
-            <a href="{{ route('petugas.pesanan.pembayaran', ['id' => request()->route('id') ?? 1]) }}"
-               class="petugas-nav-item {{ request()->routeIs('petugas.pesanan.pembayaran*') ? 'active' : '' }}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="2.5" y="6" width="19" height="13" rx="2.5"/>
-                    <path d="M2.5 10h19"/>
-                    <path d="M17 15h1.5"/>
-                    <path d="M5 6V4.5A1.5 1.5 0 0 1 6.5 3H18"/>
-                </svg>
-                <span>Pembayaran</span>
-            </a>
-        @endif
+        <a href="{{ route('petugas.pembayaran.index') }}"
+           class="petugas-nav-item {{ request()->routeIs('petugas.pembayaran.*') || request()->routeIs('petugas.pesanan.pembayaran') ? 'active' : '' }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="6" width="19" height="13" rx="2.5"/>
+                <path d="M2.5 10h19"/>
+                <path d="M17 15h1.5"/>
+                <path d="M5 6V4.5A1.5 1.5 0 0 1 6.5 3H18"/>
+            </svg>
+            <span>Pembayaran</span>
+        </a>
+
     </nav>
 
+    {{-- USER --}}
     <div class="petugas-user">
+
         <small class="petugas-menu__label">Akun</small>
 
         <div class="petugas-user__card">
             <div class="petugas-user__avatar" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="8" r="4"/>
                     <path d="M4 20c0-4 4-7 8-7s8 3 8 7"/>
                 </svg>
             </div>
+
             <div class="petugas-user__info">
-                <span class="petugas-user__name">{{ auth()->user()->name ?? 'Petugas' }}</span>
+                <span class="petugas-user__name">
+                    {{ auth()->user()->name ?? 'Petugas' }}
+                </span>
                 <span class="petugas-user__role">Petugas Toko</span>
             </div>
         </div>
 
+        {{-- LOGOUT --}}
         <form action="{{ route('logout') }}" method="POST">
             @csrf
+
             <button type="submit" class="petugas-logout">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true">
                     <path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/>
                     <path d="M16 8l4 4-4 4"/>
                     <path d="M20 12H9"/>
@@ -590,13 +677,15 @@
                 <span>Logout</span>
             </button>
         </form>
+
     </div>
 
 </aside>
 
-{{-- ============ MAIN ============ --}}
+{{-- MAIN --}}
 <div class="petugas-main">
 
+    {{-- TOPBAR --}}
     <header class="petugas-topbar no-print">
 
         <button type="button"
@@ -604,8 +693,10 @@
                 id="petugasMenuToggle"
                 aria-label="Buka menu"
                 aria-controls="petugasSidebar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="3" y1="6"  x2="21" y2="6"/>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"/>
                 <line x1="3" y1="12" x2="21" y2="12"/>
                 <line x1="3" y1="18" x2="21" y2="18"/>
             </svg>
@@ -617,39 +708,50 @@
         </div>
 
         <div class="petugas-topbar__user">
+
             <div class="petugas-topbar__userinfo">
-                <span class="petugas-topbar__name">{{ auth()->user()->name ?? 'Petugas' }}</span>
+                <span class="petugas-topbar__name">
+                    {{ auth()->user()->name ?? 'Petugas' }}
+                </span>
                 <span class="petugas-topbar__role">Petugas</span>
             </div>
+
             <div class="petugas-topbar__avatar" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="8" r="4"/>
                     <path d="M4 20c0-4 4-7 8-7s8 3 8 7"/>
                 </svg>
             </div>
+
         </div>
 
     </header>
 
+    {{-- PAGE CONTENT --}}
     <main class="petugas-content">
         @yield('content')
     </main>
 
 </div>
 
+{{-- BOOTSTRAP --}}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 @stack('scripts')
 
+{{-- SIDEBAR SCRIPT --}}
 <script>
     (function () {
-        var toggle   = document.getElementById('petugasMenuToggle');
-        var sidebar  = document.getElementById('petugasSidebar');
+        var toggle = document.getElementById('petugasMenuToggle');
+        var sidebar = document.getElementById('petugasSidebar');
         var backdrop = document.getElementById('petugasBackdrop');
 
         if (!toggle || !sidebar) return;
 
-        function closeSidebar() { document.body.classList.remove('sidebar-open'); }
+        function closeSidebar() {
+            document.body.classList.remove('sidebar-open');
+        }
 
         toggle.addEventListener('click', function () {
             document.body.classList.toggle('sidebar-open');
@@ -660,7 +762,9 @@
         }
 
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') closeSidebar();
+            if (e.key === 'Escape') {
+                closeSidebar();
+            }
         });
 
         sidebar.querySelectorAll('a.petugas-nav-item').forEach(function (link) {
@@ -671,3 +775,4 @@
 
 </body>
 </html>
+```
