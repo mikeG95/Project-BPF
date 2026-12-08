@@ -87,7 +87,6 @@ Route::middleware(['auth', 'role:owner'])
                 'pendapatan',
                 'transaksiTerbaru'
             ));
-
         })->name('dashboard');
 
 
@@ -114,7 +113,6 @@ Route::middleware(['auth', 'role:owner'])
         // RIWAYAT BARANG MASUK
         Route::get('/stok-masuk', [StokMasukController::class, 'index'])
             ->name('stok-masuk.index');
-
     });
 
 
@@ -151,7 +149,6 @@ Route::middleware(['auth', 'role:petugas'])
                 'transaksiHariIni',
                 'produks'
             ));
-
         })->name('dashboard');
 
 
@@ -225,7 +222,6 @@ Route::middleware(['auth', 'role:petugas'])
 
         Route::get('/pelanggan/{id}', [PetugasPelangganController::class, 'show'])
             ->name('pelanggan.show');
-
     });
 
 
@@ -260,9 +256,8 @@ Route::middleware(['auth', 'role:pembeli'])
             return redirect()->back()->with(
                 'success',
                 'Mode belanja berhasil diubah menjadi ' .
-                strtoupper($request->jenis_pembelian) . '!'
+                    strtoupper($request->jenis_pembelian) . '!'
             );
-
         })->name('pilih-jenis-pembelian');
 
 
@@ -282,7 +277,6 @@ Route::middleware(['auth', 'role:pembeli'])
                 ->get();
 
             return view('pembeli.produk', compact('produks'));
-
         })->name('produk');
 
 
@@ -300,13 +294,13 @@ Route::middleware(['auth', 'role:pembeli'])
             ->name('keranjang.remove');
 
 
+
         // CHECKOUT
         Route::get('/checkout', [CheckoutController::class, 'index'])
             ->name('checkout');
 
         Route::post('/checkout', [CheckoutController::class, 'store'])
             ->name('checkout.store');
-
 
         // RIWAYAT PESANAN
         Route::get('/riwayat', [RiwayatPesananController::class, 'index'])
@@ -315,9 +309,15 @@ Route::middleware(['auth', 'role:pembeli'])
         Route::get('/riwayat/{id}', [RiwayatPesananController::class, 'show'])
             ->name('riwayat.detail');
 
+        // PEMBAYARAN PEMBELI
+        Route::get('/pesanan/{id}/pembayaran', [PembayaranController::class, 'pilihMetode'])
+            ->name('pembayaran');
 
-        // PESANAN BERHASIL
+        Route::post('/pesanan/{id}/pembayaran', [PembayaranController::class, 'prosesSimulasi'])
+            ->name('pembayaran.proses');
+
+        // PESANAN BERHASIL (jika masih digunakan)
         Route::get('/pesanan/{id}/sukses', [CheckoutController::class, 'sukses'])
             ->name('pesanan.sukses');
-
+            
     });

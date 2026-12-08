@@ -53,7 +53,7 @@
                     <div class="card-body">
 
                         <span class="badge bg-secondary mb-2">
-                            {{ $produk->kategori }}
+                            {{ $produk->kategori?->nama_kategori ?? 'Belum ada kategori' }}
                         </span>
 
                         <h5 class="card-title">

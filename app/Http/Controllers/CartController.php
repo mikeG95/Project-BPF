@@ -12,7 +12,7 @@ class CartController extends Controller
     // Menampilkan keranjang
     public function index()
     {
-        $cart = Keranjang::with('produk')
+        $cart = Keranjang::with('produk.kategori')
             ->where('user_id', Auth::id())
             ->get();
 
@@ -24,7 +24,7 @@ class CartController extends Controller
             }
         }
 
-        $modeBelanja = session('jenis_pembelian');
+        $modeBelanja = session('jenis_pembelian', 'eceran');
 
         return view('pembeli.keranjang', compact(
             'cart',
@@ -42,11 +42,11 @@ class CartController extends Controller
 
         $produk = Produk::findOrFail($id);
 
+        $jumlah = (int) $request->jumlah;
+
         if ($produk->stok < 1) {
             return back()->with('error', 'Produk sedang habis!');
         }
-
-        $jumlah = (int) $request->jumlah;
 
         $keranjang = Keranjang::where('user_id', Auth::id())
             ->where('produk_id', $id)
@@ -55,19 +55,16 @@ class CartController extends Controller
         $jumlahSekarang = $keranjang ? $keranjang->jumlah : 0;
         $jumlahAkhir = $jumlahSekarang + $jumlah;
 
-        // Validasi kelipatan 5 untuk mode grosir
         if (
             session('jenis_pembelian') === 'grosir'
             && $jumlahAkhir % 5 !== 0
         ) {
             return back()->with(
                 'error',
-                'Pembelian grosir untuk ' . $produk->nama_produk .
-                ' harus berjumlah kelipatan 5. Contoh: 5, 10, 15, dan seterusnya.'
+                'Pembelian grosir harus kelipatan 5 untuk setiap produk.'
             );
         }
 
-        // Memeriksa stok
         if ($jumlahAkhir > $produk->stok) {
             return back()->with('error', 'Jumlah melebihi stok produk!');
         }
@@ -100,22 +97,15 @@ class CartController extends Controller
             ->firstOrFail();
 
         $produk = Produk::findOrFail($id);
-
-        if ($produk->stok < 1) {
-            return back()->with('error', 'Produk sedang habis!');
-        }
-
         $jumlah = (int) $request->jumlah;
 
-        // Validasi kelipatan 5 untuk mode grosir
         if (
             session('jenis_pembelian') === 'grosir'
             && $jumlah % 5 !== 0
         ) {
             return back()->with(
                 'error',
-                'Jumlah ' . $produk->nama_produk .
-                ' harus berjumlah kelipatan 5. Contoh: 5, 10, 15, dan seterusnya.'
+                'Jumlah pembelian grosir harus kelipatan 5.'
             );
         }
 

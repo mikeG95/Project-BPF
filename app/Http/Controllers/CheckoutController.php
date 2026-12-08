@@ -5,17 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\Pesanan;
 use App\Models\Produk;
 use App\Models\Keranjang;
+use App\Models\DetailPesanan;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\DB;
 
 class CheckoutController extends Controller
 {
-    // Menampilkan halaman checkout
     public function index()
     {
-        $cart = Keranjang::with('produk')
+        $cart = Keranjang::with('produk.kategori')
             ->where('user_id', Auth::id())
             ->get();
 
@@ -24,153 +23,126 @@ class CheckoutController extends Controller
                 ->with('error', 'Keranjang masih kosong.');
         }
 
+        $jenisPembelian = session('jenis_pembelian', 'eceran');
+
+        if ($jenisPembelian === 'grosir') {
+            foreach ($cart as $item) {
+                if ($item->jumlah % 5 !== 0) {
+                    return redirect()->route('pembeli.keranjang')
+                        ->with('error', 'Jumlah setiap produk grosir harus kelipatan 5.');
+                }
+            }
+        }
+
         $total = 0;
 
         foreach ($cart as $item) {
             if (!$item->produk) {
-                continue;
-            }
-
-            // Validasi jumlah kelipatan 5 untuk mode grosir
-            if (
-                session('jenis_pembelian') === 'grosir'
-                && $item->jumlah % 5 !== 0
-            ) {
                 return redirect()->route('pembeli.keranjang')
-                    ->with(
-                        'error',
-                        'Jumlah produk ' . $item->produk->nama_produk .
-                        ' harus kelipatan 5 untuk pembelian grosir.'
-                    );
+                    ->with('error', 'Ada produk yang sudah tidak tersedia.');
             }
 
             $total += $item->produk->harga * $item->jumlah;
         }
 
-        return view('pembeli.checkout', compact('cart', 'total'));
+        return view('pembeli.checkout', compact(
+            'cart',
+            'total',
+            'jenisPembelian'
+        ));
     }
 
-
-    // Menyimpan pesanan
     public function store(Request $request)
     {
-        $request->validate([
-            'nama_pembeli' => 'required|string|max:255',
-            'no_hp' => 'required|string|max:20',
-            'alamat' => 'required|string',
-        ]);
+        $user = Auth::user();
 
         try {
-            $pesanan = DB::transaction(function () use ($request) {
-
-                // Mengambil keranjang milik pembeli yang sedang login
-                $cart = Keranjang::where('user_id', Auth::id())
+            $pesanan = DB::transaction(function () use ($user) {
+                $cart = Keranjang::where('user_id', $user->id)
                     ->get();
 
                 if ($cart->isEmpty()) {
-                    throw ValidationException::withMessages([
-                        'cart' => 'Keranjang masih kosong.',
-                    ]);
+                    throw new \Exception('Keranjang masih kosong.');
                 }
 
+                $jenisPembelian = session('jenis_pembelian', 'eceran');
                 $total = 0;
-                $produkList = [];
+                $detailProduk = [];
 
-                // Memeriksa stok dan menghitung harga terbaru
                 foreach ($cart as $item) {
+                    $produk = Produk::lockForUpdate()
+                        ->find($item->produk_id);
 
-                    $produk = Produk::whereKey($item->produk_id)
-                        ->lockForUpdate()
-                        ->firstOrFail();
-
-                    // Memeriksa jumlah dan stok produk
-                    if (
-                        $item->jumlah < 1 ||
-                        $item->jumlah > $produk->stok
-                    ) {
-                        throw ValidationException::withMessages([
-                            'cart' => 'Stok ' . $produk->nama_produk .
-                                ' tidak mencukupi.',
-                        ]);
+                    if (!$produk) {
+                        throw new \Exception('Salah satu produk sudah tidak tersedia.');
                     }
 
-                    // Validasi kelipatan 5 untuk setiap produk
-                    if (
-                        session('jenis_pembelian') === 'grosir'
-                        && $item->jumlah % 5 !== 0
-                    ) {
-                        throw ValidationException::withMessages([
-                            'cart' => 'Jumlah produk ' .
-                                $produk->nama_produk .
-                                ' harus kelipatan 5 untuk pembelian grosir.',
-                        ]);
+                    if ($produk->stok < $item->jumlah) {
+                        throw new \Exception(
+                            'Stok ' . $produk->nama_produk . ' tidak mencukupi.'
+                        );
                     }
 
-                    // Menghitung subtotal
+                    if (
+                        $jenisPembelian === 'grosir' &&
+                        $item->jumlah % 5 !== 0
+                    ) {
+                        throw new \Exception(
+                            'Jumlah setiap produk grosir harus kelipatan 5.'
+                        );
+                    }
+
                     $subtotal = $produk->harga * $item->jumlah;
-
                     $total += $subtotal;
 
-                    $produkList[] = [
+                    $detailProduk[] = [
                         'produk' => $produk,
                         'jumlah' => $item->jumlah,
                         'subtotal' => $subtotal,
                     ];
                 }
 
-                // Membuat data pesanan
                 $pesanan = Pesanan::create([
-                    'user_id' => Auth::id(),
-                    'nama_pembeli' => $request->nama_pembeli,
-                    'no_hp' => $request->no_hp,
-                    'alamat' => $request->alamat,
+                    'user_id' => $user->id,
+                    'nama_pembeli' => $user->name,
+                    'no_hp' => $user->nomor_telepon ?? '-',
+                    'alamat' => $user->alamat ?? '-',
                     'total_harga' => $total,
+                    'jenis_pembelian' => $jenisPembelian,
                     'status' => 'Menunggu',
                     'status_pembayaran' => 'Belum Bayar',
                 ]);
 
-                // Menyimpan detail pesanan dan mengurangi stok
-                foreach ($produkList as $item) {
+                foreach ($detailProduk as $detail) {
+                    $produk = $detail['produk'];
 
-                    $produk = $item['produk'];
-
-                    $pesanan->detailPesanan()->create([
-                        'produk_id' => $produk->getKey(),
+                    DetailPesanan::create([
+                        'pesanan_id' => $pesanan->id,
+                        'produk_id' => $produk->id,
                         'nama_produk' => $produk->nama_produk,
                         'harga' => $produk->harga,
-                        'jumlah' => $item['jumlah'],
-                        'subtotal' => $item['subtotal'],
+                        'jumlah' => $detail['jumlah'],
+                        'subtotal' => $detail['subtotal'],
                     ]);
 
-                    $produk->decrement('stok', $item['jumlah']);
+                    $produk->decrement('stok', $detail['jumlah']);
                 }
 
-                // Menghapus keranjang setelah pesanan berhasil dibuat
-                Keranjang::where('user_id', Auth::id())->delete();
+                Keranjang::where('user_id', $user->id)->delete();
 
                 return $pesanan;
             });
 
-            return redirect()
-                ->route('pembeli.pesanan.sukses', $pesanan->getKey())
-                ->with('success', 'Pesanan berhasil dibuat!');
-
-        } catch (ValidationException $e) {
-
-            throw $e;
+            // Langsung menuju halaman pembayaran setelah checkout
+            return redirect()->route('pembeli.pembayaran', $pesanan->id)
+                ->with('success', 'Pesanan berhasil dibuat. Silakan pilih metode pembayaran.');
 
         } catch (\Exception $e) {
-
-            report($e);
-
-            return back()
-                ->withInput()
-                ->with('error', 'Pesanan gagal dibuat. Silakan coba kembali.');
+            return redirect()->route('pembeli.checkout')
+                ->with('error', $e->getMessage());
         }
     }
 
-
-    // Menampilkan halaman pesanan berhasil
     public function sukses($id)
     {
         $pesanan = Pesanan::with('detailPesanan')

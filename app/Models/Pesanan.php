@@ -12,6 +12,7 @@ class Pesanan extends Model
         'no_hp',
         'alamat',
         'total_harga',
+        'jenis_pembelian',
         'status',
         'status_pembayaran',
     ];
@@ -31,5 +32,3 @@ class Pesanan extends Model
         return $this->hasMany(Pembayaran::class, 'pesanan_id');
     }
 }
-
-

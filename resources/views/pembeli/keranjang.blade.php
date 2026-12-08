@@ -77,7 +77,7 @@
                                         </h6>
 
                                         <small class="text-muted">
-                                            {{ $item->produk->kategori }}
+                                            {{ $item->produk->kategori?->nama_kategori ?? 'Belum ada kategori' }}
                                         </small>
 
                                         <div class="text-primary fw-bold mt-2">
