@@ -63,25 +63,32 @@
                         Kategori
                     </label>
 
-                    <select name="kategori"
-                            class="form-select @error('kategori') is-invalid @enderror"
+                    <select name="kategori_id"
+                            class="form-select @error('kategori_id') is-invalid @enderror"
                             required>
 
                         <option value="">Pilih Kategori</option>
 
-                        <option value="Semen" {{ old('kategori') == 'Semen' ? 'selected' : '' }}>Semen</option>
-                        <option value="Cat" {{ old('kategori') == 'Cat' ? 'selected' : '' }}>Cat</option>
-                        <option value="Besi" {{ old('kategori') == 'Besi' ? 'selected' : '' }}>Besi</option>
-                        <option value="Kayu" {{ old('kategori') == 'Kayu' ? 'selected' : '' }}>Kayu</option>
-                        <option value="Peralatan" {{ old('kategori') == 'Peralatan' ? 'selected' : '' }}>Peralatan</option>
+                        @foreach($kategoris as $kategori)
+                            <option value="{{ $kategori->id }}"
+                                {{ old('kategori_id') == $kategori->id ? 'selected' : '' }}>
+                                {{ $kategori->nama_kategori }}
+                            </option>
+                        @endforeach
 
                     </select>
 
-                    @error('kategori')
+                    @error('kategori_id')
                         <div class="invalid-feedback">
                             {{ $message }}
                         </div>
                     @enderror
+
+                    @if($kategoris->isEmpty())
+                        <small class="text-danger">
+                            Belum ada kategori. Silakan tambahkan kategori terlebih dahulu.
+                        </small>
+                    @endif
                 </div>
 
                 {{-- HARGA DAN STOK --}}
@@ -97,7 +104,7 @@
                                class="form-control @error('harga') is-invalid @enderror"
                                value="{{ old('harga') }}"
                                placeholder="Contoh: 75000"
-                               min="0"
+                               min="1"
                                required>
 
                         @error('harga')
@@ -136,9 +143,15 @@
                     </label>
 
                     <textarea name="deskripsi"
-                              class="form-control"
+                              class="form-control @error('deskripsi') is-invalid @enderror"
                               rows="4"
                               placeholder="Tuliskan keterangan atau spesifikasi produk...">{{ old('deskripsi') }}</textarea>
+
+                    @error('deskripsi')
+                        <div class="invalid-feedback">
+                            {{ $message }}
+                        </div>
+                    @enderror
                 </div>
 
                 {{-- TOMBOL --}}
@@ -146,7 +159,8 @@
 
                     <button type="submit"
                             class="btn text-white px-4"
-                            style="background: #f59e0b; border-radius: 8px;">
+                            style="background: #f59e0b; border-radius: 8px;"
+                            {{ $kategoris->isEmpty() ? 'disabled' : '' }}>
                         <i class="bi bi-save me-2"></i>
                         Simpan Produk
                     </button>

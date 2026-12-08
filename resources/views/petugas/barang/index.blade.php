@@ -8,7 +8,7 @@
 
 <div class="container-fluid py-3">
 
-    {{-- Notifikasi --}}
+    {{-- NOTIFIKASI --}}
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show">
             <i class="bi bi-check-circle-fill me-2"></i>
@@ -32,17 +32,23 @@
         </div>
     @endif
 
-    {{-- Judul --}}
-    <div class="mb-4">
-        <h4 class="fw-bold">Data Barang</h4>
-        <p class="text-secondary">
-            Lihat dan kelola persediaan barang Bangun Jaya.
-        </p>
+    {{-- JUDUL --}}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">Data Barang</h4>
+            <p class="text-secondary mb-0">
+                Lihat dan kelola persediaan barang Bangun Jaya.
+            </p>
+        </div>
+
+        <a href="{{ route('petugas.barang.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>
+            Tambah Barang
+        </a>
     </div>
 
-    {{-- Pencarian --}}
+    {{-- PENCARIAN --}}
     <div class="content-card mb-4">
-
         <form action="{{ route('petugas.barang.index') }}"
               method="GET"
               class="row g-2">
@@ -66,25 +72,26 @@
                     Reset
                 </a>
             </div>
-
         </form>
-
     </div>
 
-    {{-- Tabel Barang --}}
+    {{-- TABEL BARANG --}}
     <div class="content-card">
 
         <div class="d-flex justify-content-between align-items-center mb-3">
             <div>
                 <h5 class="fw-bold mb-1">Daftar Inventaris</h5>
                 <small class="text-secondary">
-                    Total {{ $produks->count() }} barang ditampilkan.
+                    Menampilkan {{ $produks->count() }} barang.
                 </small>
             </div>
+
+            <span class="badge bg-primary">
+                Total: {{ $produks->count() }} Barang
+            </span>
         </div>
 
         <div class="table-responsive">
-
             <table class="table table-hover align-middle">
 
                 <thead class="table-light">
@@ -96,11 +103,11 @@
                         <th>Stok</th>
                         <th>Status</th>
                         <th style="min-width: 190px;">Tambah Stok</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
 
                 <tbody>
-
                     @forelse($produks as $produk)
 
                         <tr>
@@ -110,8 +117,9 @@
                                 {{ $produk->nama_produk }}
                             </td>
 
+                            {{-- NAMA KATEGORI --}}
                             <td>
-                                {{ $produk->kategori }}
+                                {{ $produk->kategori?->nama_kategori ?? 'Belum ada kategori' }}
                             </td>
 
                             <td>
@@ -119,10 +127,10 @@
                             </td>
 
                             <td>
-                                {{ $produk->stok }}
+                                {{ number_format($produk->stok, 0, ',', '.') }}
                             </td>
 
-                            {{-- Status Stok --}}
+                            {{-- STATUS STOK --}}
                             <td>
                                 @if($produk->stok <= 0)
                                     <span class="badge bg-danger">Habis</span>
@@ -133,9 +141,9 @@
                                 @endif
                             </td>
 
-                            {{-- Form Tambah Stok --}}
+                            {{-- TAMBAH STOK --}}
                             <td>
-                                <form action="{{ route('petugas.stok.tambah', $produk->getKey()) }}"
+                                <form action="{{ route('petugas.stok.tambah', $produk->id) }}"
                                       method="POST"
                                       class="d-flex gap-2">
 
@@ -153,17 +161,24 @@
                                             title="Tambah Stok">
                                         <i class="bi bi-plus-lg"></i>
                                     </button>
-
                                 </form>
                             </td>
 
+                            {{-- EDIT BARANG --}}
+                            <td>
+                                <a href="{{ route('petugas.barang.edit', $produk->id) }}"
+                                   class="btn btn-warning btn-sm">
+                                    <i class="bi bi-pencil-square"></i>
+                                    Edit
+                                </a>
+                            </td>
                         </tr>
 
                     @empty
-
                         <tr>
-                            <td colspan="7" class="text-center py-4 text-secondary">
+                            <td colspan="8" class="text-center py-4 text-secondary">
                                 <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+
                                 @if(request('search'))
                                     Barang dengan nama tersebut tidak ditemukan.
                                 @else
@@ -171,13 +186,10 @@
                                 @endif
                             </td>
                         </tr>
-
                     @endforelse
-
                 </tbody>
 
             </table>
-
         </div>
 
     </div>

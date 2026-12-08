@@ -154,7 +154,7 @@
                         </td>
 
                         <td>
-                            {{ $produk->kategori }}
+                            {{ $produk->kategori?->nama_kategori ?? 'Belum ada kategori' }}
                         </td>
 
                         <td>

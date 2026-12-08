@@ -67,20 +67,22 @@
                         Kategori
                     </label>
 
-                    <select name="kategori"
-                            class="form-select @error('kategori') is-invalid @enderror"
+                    <select name="kategori_id"
+                            class="form-select @error('kategori_id') is-invalid @enderror"
                             required>
 
-                        @foreach(['Semen', 'Cat', 'Besi', 'Kayu', 'Peralatan'] as $kategori)
-                            <option value="{{ $kategori }}"
-                                {{ old('kategori', $produk->kategori) == $kategori ? 'selected' : '' }}>
-                                {{ $kategori }}
+                        <option value="">Pilih Kategori</option>
+
+                        @foreach($kategoris as $kategori)
+                            <option value="{{ $kategori->id }}"
+                                {{ old('kategori_id', $produk->kategori_id) == $kategori->id ? 'selected' : '' }}>
+                                {{ $kategori->nama_kategori }}
                             </option>
                         @endforeach
 
                     </select>
 
-                    @error('kategori')
+                    @error('kategori_id')
                         <div class="invalid-feedback">
                             {{ $message }}
                         </div>
@@ -99,7 +101,7 @@
                                name="harga"
                                class="form-control @error('harga') is-invalid @enderror"
                                value="{{ old('harga', $produk->harga) }}"
-                               min="0"
+                               min="1"
                                required>
 
                         @error('harga')
@@ -115,17 +117,13 @@
                         </label>
 
                         <input type="number"
-                               name="stok"
-                               class="form-control @error('stok') is-invalid @enderror"
-                               value="{{ old('stok', $produk->stok) }}"
-                               min="0"
-                               required>
+                               class="form-control"
+                               value="{{ $produk->stok }}"
+                               disabled>
 
-                        @error('stok')
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-                        @enderror
+                        <small class="text-muted">
+                            Untuk mengubah stok, gunakan fitur Tambah Stok pada Data Barang.
+                        </small>
                     </div>
 
                 </div>
@@ -137,9 +135,15 @@
                     </label>
 
                     <textarea name="deskripsi"
-                              class="form-control"
+                              class="form-control @error('deskripsi') is-invalid @enderror"
                               rows="4"
                               placeholder="Tuliskan keterangan atau spesifikasi produk...">{{ old('deskripsi', $produk->deskripsi) }}</textarea>
+
+                    @error('deskripsi')
+                        <div class="invalid-feedback">
+                            {{ $message }}
+                        </div>
+                    @enderror
                 </div>
 
                 {{-- TOMBOL --}}

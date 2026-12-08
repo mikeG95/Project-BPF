@@ -1,6 +1,7 @@
 
 <?php
 
+use App\Http\Controllers\PetugasPelangganController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use App\Models\Produk;
@@ -57,30 +58,30 @@ Route::middleware(['auth', 'role:owner'])
     ->group(function () {
 
         // Dashboard Pemilik
+
         Route::get('/', function () {
+            $barangTersedia = Produk::where('stok', '>', 0)->count();
 
-            $totalBarang = Produk::count();
+            $stokMenipis = Produk::where('stok', '<=', 10)->count();
 
-            $totalTransaksi = \App\Models\Pesanan::count();
+            $transaksiHariIni = \App\Models\Pesanan::whereDate(
+                'created_at',
+                today()
+            )->count();
 
-            $totalPelanggan = \App\Models\Pesanan::distinct('nama_pembeli')
-                ->count('nama_pembeli');
-
-            $pendapatan = \App\Models\Pesanan::where('status', 'Selesai')
-                ->sum('total_harga');
-
-            $transaksiTerbaru = \App\Models\Pesanan::latest()
-                ->take(5)
+            // Mengambil semua barang beserta relasi kategorinya
+            $produks = Produk::with('kategori')
+                ->latest()
                 ->get();
 
-            return view('owner.dashboard', compact(
-                'totalBarang',
-                'totalTransaksi',
-                'totalPelanggan',
-                'pendapatan',
-                'transaksiTerbaru'
+            return view('petugas.dashboard', compact(
+                'barangTersedia',
+                'stokMenipis',
+                'transaksiHariIni',
+                'produks'
             ));
         })->name('dashboard');
+
 
         // CRUD Produk
         Route::resource('produk', ProdukController::class);
@@ -107,6 +108,7 @@ Route::middleware(['auth', 'role:owner'])
     });
 
 
+
 /*
 |--------------------------------------------------------------------------
 | Halaman Petugas
@@ -120,16 +122,9 @@ Route::middleware(['auth', 'role:petugas'])
 
         // Dashboard Petugas
         Route::get('/', function () {
-
             $barangTersedia = Produk::where('stok', '>', 0)->count();
-
             $stokMenipis = Produk::where('stok', '<=', 10)->count();
-
-            $transaksiHariIni = \App\Models\Pesanan::whereDate(
-                'created_at',
-                today()
-            )->count();
-
+            $transaksiHariIni = \App\Models\Pesanan::whereDate('created_at', today())->count();
             $produks = Produk::latest()->take(10)->get();
 
             return view('petugas.dashboard', compact(
@@ -143,6 +138,22 @@ Route::middleware(['auth', 'role:petugas'])
         // Data Barang
         Route::get('/barang', [PetugasStokController::class, 'index'])
             ->name('barang.index');
+
+        Route::get('/barang/create', [PetugasStokController::class, 'create'])
+            ->name('barang.create');
+
+        Route::post('/barang', [PetugasStokController::class, 'store'])
+            ->name('barang.store');
+
+        Route::get('/barang/{id}/edit', [PetugasStokController::class, 'edit'])
+            ->name('barang.edit');
+
+        Route::put('/barang/{id}', [PetugasStokController::class, 'update'])
+            ->name('barang.update');
+
+        // Tambah Stok
+        Route::post('/stok/{id}/tambah', [PetugasStokController::class, 'tambah'])
+            ->name('stok.tambah');
 
         // Kategori Barang
         Route::get('/kategori', [PetugasKategoriController::class, 'index'])
@@ -178,16 +189,19 @@ Route::middleware(['auth', 'role:petugas'])
         Route::put('/pesanan/{id}/status', [PetugasOrderController::class, 'updateStatus'])
             ->name('pesanan.status');
 
-        // Tambah Stok
-        Route::post('/stok/{id}/tambah', [PetugasStokController::class, 'tambah'])
-            ->name('stok.tambah');
-
         // Kelola Pembayaran
         Route::get('/pesanan/{id}/pembayaran', [PembayaranController::class, 'index'])
             ->name('pesanan.pembayaran');
 
         Route::post('/pesanan/{id}/pembayaran', [PembayaranController::class, 'store'])
             ->name('pesanan.pembayaran.store');
+
+        // Data Pelanggan
+        Route::get('/pelanggan', [PetugasPelangganController::class, 'index'])
+            ->name('pelanggan.index');
+
+        Route::get('/pelanggan/{id}', [PetugasPelangganController::class, 'show'])
+            ->name('pelanggan.show');
     });
 
 

@@ -27,35 +27,32 @@
         </a>
     </div>
 
-    
-{{-- NOTIFIKASI --}}
+    {{-- NOTIFIKASI --}}
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm"
+             role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            {{ session('success') }}
 
-@if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm"
-         role="alert">
-        <i class="bi bi-check-circle-fill me-2"></i>
-        {{ session('success') }}
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    @endif
 
-        <button type="button"
-                class="btn-close"
-                data-bs-dismiss="alert">
-        </button>
-    </div>
-@endif
+    @if(session('error'))
+        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm"
+             role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            {{ session('error') }}
 
-@if(session('error'))
-    <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm"
-         role="alert">
-        <i class="bi bi-exclamation-triangle-fill me-2"></i>
-        {{ session('error') }}
-
-        <button type="button"
-                class="btn-close"
-                data-bs-dismiss="alert">
-        </button>
-    </div>
-@endif
-
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    @endif
 
     {{-- KARTU DATA PRODUK --}}
     <div class="card border-0 shadow-sm"
@@ -111,7 +108,7 @@
                                 <td>
                                     <span class="badge rounded-pill px-3 py-2"
                                           style="background: #eaf0f8; color: #345;">
-                                        {{ $produk->kategori }}
+                                        {{ $produk->kategori?->nama_kategori ?? 'Belum ada kategori' }}
                                     </span>
                                 </td>
 
@@ -161,9 +158,11 @@
                             <tr>
                                 <td colspan="6" class="text-center py-5">
                                     <i class="bi bi-inbox fs-1 text-muted"></i>
+
                                     <h6 class="fw-semibold mt-3">
                                         Belum Ada Data Produk
                                     </h6>
+
                                     <p class="text-muted mb-3">
                                         Silakan tambahkan produk terlebih dahulu.
                                     </p>
