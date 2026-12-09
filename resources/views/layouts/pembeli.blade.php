@@ -1,372 +1,1020 @@
-
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>@yield('title') - Bangun Jaya</title>
+    <title>@yield('title', 'Beranda') — Kura · Kulim Sejahtera</title>
 
-    <!-- Bootstrap 5 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-
-    <!-- Custom CSS -->
     <link href="{{ asset('css/toko.css') }}" rel="stylesheet">
 
     <style>
-        /* TOMBOL MODE BELANJA */
-        .btn-mode-belanja {
-            border: none;
-            border-radius: 50px;
-            padding: 7px 14px;
-            font-size: 12px;
-            font-weight: 700;
-            transition: all 0.3s ease;
+        :root {
+            --kura-ink:           #1C2B33;
+            --kura-ink-muted:     #5D6C7B;
+            --kura-canvas:        #F7F5F1;
+            --kura-surface:       #FFFFFF;
+            --kura-border:        #E4E0D9;
+            --kura-primary:       #17365D;
+            --kura-primary-dark:  #12283F;
+            --kura-accent:        #B87333;
+            --kura-accent-soft:   #F3E6DA;
+            --kura-danger:        #B4453A;
+            --kura-radius:        12px;
+            --kura-shadow-sm:     0 1px 2px rgba(28,43,51,.05);
+            --kura-shadow:        0 1px 2px rgba(28,43,51,.04), 0 8px 24px rgba(28,43,51,.06);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: var(--kura-ink);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body.buyer-layout {
+            min-height: 100vh;
+            background: var(--kura-canvas);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ============ NAVBAR ============ */
+        .buyer-nav {
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            background: rgba(247,245,241,.92);
+            backdrop-filter: saturate(180%) blur(14px);
+            -webkit-backdrop-filter: saturate(180%) blur(14px);
+            border-bottom: 1px solid var(--kura-border);
+        }
+
+        .buyer-nav__inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            min-height: 68px;
+        }
+
+        /* ---- Logo ---- */
+        .buyer-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+            color: var(--kura-ink);
+            flex-shrink: 0;
+        }
+
+        .buyer-logo__mark {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--kura-primary);
+            color: var(--kura-accent);
+            flex-shrink: 0;
+            transition: transform .2s cubic-bezier(.2,.8,.2,1);
+        }
+
+        .buyer-logo:hover .buyer-logo__mark { transform: translateY(-1px); }
+
+        .buyer-logo__mark svg { width: 22px; height: 22px; }
+
+        .buyer-logo__text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1;
+        }
+
+        .buyer-logo__name {
+            font-family: 'Fraunces', Georgia, serif;
+            font-weight: 600;
+            font-size: 20px;
+            letter-spacing: -.02em;
+            color: var(--kura-ink);
+        }
+
+        .buyer-logo__sub {
+            font-size: 9.5px;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: var(--kura-ink-muted);
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        /* ---- Mobile toggle ---- */
+        .buyer-nav__toggle {
+            display: none;
+            margin-left: auto;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--kura-surface);
+            border: 1px solid var(--kura-border);
+            color: var(--kura-ink);
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .buyer-nav__toggle:hover { background: #F2EFE8; }
+        .buyer-nav__toggle svg { width: 20px; height: 20px; }
+
+        /* ---- Menu ---- */
+        .buyer-nav__menu {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: auto;
+        }
+
+        .buyer-nav__link {
             display: inline-flex;
             align-items: center;
             gap: 7px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--kura-ink-muted);
+            text-decoration: none;
+            transition: all .18s ease;
+            white-space: nowrap;
         }
 
-        .btn-mode-belanja:hover {
-            transform: translateY(-2px);
-            opacity: 0.9;
+        .buyer-nav__link svg {
+            width: 16px;
+            height: 16px;
+            stroke-width: 1.7;
         }
 
-        .mode-eceran {
-            background: #dbeafe;
+        .buyer-nav__link:hover {
+            background: rgba(28,43,51,.05);
+            color: var(--kura-ink);
+        }
+
+        .buyer-nav__link.is-active {
+            color: var(--kura-ink);
+            font-weight: 600;
+            background: rgba(184,115,51,.08);
+        }
+
+        .buyer-nav__link.is-active svg { color: var(--kura-accent); }
+
+        /* ---- Divider ---- */
+        .buyer-nav__divider {
+            width: 1px;
+            height: 24px;
+            background: var(--kura-border);
+            margin: 0 8px;
+        }
+
+        /* ---- Mode toggle ---- */
+        .buyer-nav__mode-form { display: inline-flex; }
+
+        .buyer-mode-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 14px 7px 12px;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .18s ease;
+            white-space: nowrap;
+            line-height: 1;
+        }
+
+        .buyer-mode-btn svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
+
+        .buyer-mode-btn__label {
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            opacity: .7;
+        }
+
+        .buyer-mode-btn__value {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: .08em;
+        }
+
+        .buyer-mode-btn--eceran {
+            background: #E8EFF7;
+            border-color: rgba(23,54,93,.15);
             color: #17365D;
         }
 
-        .mode-grosir {
-            background: #fbbf24;
-            color: #78350f;
+        .buyer-mode-btn--eceran:hover {
+            background: #D9E5F3;
+            border-color: rgba(23,54,93,.25);
         }
 
-        .mode-icon {
-            font-size: 20px;
+        .buyer-mode-btn--grosir {
+            background: var(--kura-accent-soft);
+            border-color: rgba(184,115,51,.25);
+            color: #7E4E1B;
         }
 
-        /* STATUS MODE */
-        .status-mode {
-            font-size: 11px;
+        .buyer-mode-btn--grosir:hover {
+            background: #EBD9C5;
+            border-color: rgba(184,115,51,.4);
+        }
+
+        /* ---- Profile avatar ---- */
+        .buyer-nav__profile {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3px;
+            border-radius: 50%;
+            background: var(--kura-surface);
+            border: 1px solid var(--kura-border);
+            transition: all .18s ease;
+            margin: 0 4px;
+            text-decoration: none;
+        }
+
+        .buyer-nav__profile:hover {
+            border-color: var(--kura-accent);
+            box-shadow: 0 0 0 3px rgba(184,115,51,.12);
+        }
+
+        .buyer-nav__profile.is-active {
+            border-color: var(--kura-accent);
+        }
+
+        .buyer-nav__avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            overflow: hidden;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #E8EFF7 0%, #D4E0F0 100%);
+            color: #17365D;
+            font-family: 'Fraunces', Georgia, serif;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: -.02em;
+            flex-shrink: 0;
+        }
+
+        .buyer-nav__avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* ---- Icon buttons ---- */
+        .buyer-nav__icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            color: var(--kura-ink-muted);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all .18s ease;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .buyer-nav__icon-btn svg { width: 18px; height: 18px; }
+
+        .buyer-nav__icon-btn:hover {
+            background: rgba(28,43,51,.05);
+            color: var(--kura-ink);
+        }
+
+        .buyer-nav__icon-btn.is-active {
+            background: rgba(184,115,51,.1);
+            color: var(--kura-accent);
+        }
+
+        .buyer-nav__icon-btn--danger:hover {
+            background: #FBEDEB;
+            color: #B4453A;
+        }
+
+        /* ---- Cart badge (opsional, aktif jika ada $cartCount global) ---- */
+        .buyer-nav__cart-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            min-width: 16px;
+            height: 16px;
+            padding: 0 4px;
+            background: var(--kura-accent);
+            color: #fff;
+            border-radius: 999px;
+            font-size: 9.5px;
             font-weight: 700;
-            border-radius: 20px;
-            padding: 5px 10px;
+            display: grid;
+            place-items: center;
+            line-height: 1;
+            font-feature-settings: "tnum";
+            box-shadow: 0 0 0 2px rgba(247,245,241,.92);
         }
 
-        @media (max-width: 991px) {
-            .navbar-nav .nav-item {
-                margin-top: 5px;
-                margin-bottom: 5px;
+        /* ============ MODE STRIP ============ */
+        .buyer-mode-strip {
+            border-bottom: 1px solid var(--kura-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .buyer-mode-strip--eceran {
+            background: linear-gradient(90deg, rgba(232,239,247,.6) 0%, rgba(232,239,247,.2) 100%);
+        }
+
+        .buyer-mode-strip--grosir {
+            background: linear-gradient(90deg, rgba(243,230,218,.7) 0%, rgba(243,230,218,.25) 100%);
+        }
+
+        .buyer-mode-strip__inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 10px 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12.5px;
+            color: var(--kura-ink-muted);
+            flex-wrap: wrap;
+        }
+
+        .buyer-mode-strip__icon {
+            display: grid;
+            place-items: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .buyer-mode-strip--eceran .buyer-mode-strip__icon {
+            background: rgba(23,54,93,.12);
+            color: #17365D;
+        }
+
+        .buyer-mode-strip--grosir .buyer-mode-strip__icon {
+            background: rgba(184,115,51,.18);
+            color: #7E4E1B;
+        }
+
+        .buyer-mode-strip__icon svg { width: 12px; height: 12px; }
+
+        .buyer-mode-strip__label {
+            font-weight: 700;
+            color: var(--kura-ink);
+            letter-spacing: .01em;
+        }
+
+        .buyer-mode-strip--grosir .buyer-mode-strip__label { color: #7E4E1B; }
+        .buyer-mode-strip--eceran .buyer-mode-strip__label { color: #17365D; }
+
+        .buyer-mode-strip__desc {
+            color: var(--kura-ink-muted);
+        }
+
+        /* ============ MAIN CONTENT ============ */
+        .buyer-main {
+            flex: 1;
+            padding: 0;
+        }
+
+        /* ============ TOAST NOTIFICATION ============ */
+        .buyer-toast {
+            position: fixed;
+            top: 88px;
+            right: 24px;
+            z-index: 1040;
+            max-width: 400px;
+            background: var(--kura-surface);
+            border: 1px solid var(--kura-border);
+            border-left: 3px solid #2F6B4F;
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            box-shadow: 0 4px 16px rgba(28,43,51,.1), 0 12px 40px rgba(28,43,51,.08);
+            animation: slideIn .35s cubic-bezier(.2,.8,.2,1);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        .buyer-toast__icon {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            margin-top: 1px;
+            color: #2F6B4F;
+        }
+
+        .buyer-toast__icon svg { width: 20px; height: 20px; }
+
+        .buyer-toast__body {
+            flex: 1;
+            font-size: 13.5px;
+            color: var(--kura-ink);
+            line-height: 1.5;
+        }
+
+        .buyer-toast__close {
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            display: grid;
+            place-items: center;
+            background: transparent;
+            border: none;
+            color: var(--kura-ink-muted);
+            cursor: pointer;
+            border-radius: 5px;
+            opacity: .6;
+            transition: opacity .15s ease;
+        }
+
+        .buyer-toast__close:hover { opacity: 1; }
+        .buyer-toast__close svg { width: 13px; height: 13px; }
+
+        /* ============ BACKDROP (mobile) ============ */
+        .buyer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(28,43,51,.45);
+            z-index: 1025;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s ease;
+        }
+
+        body.nav-open .buyer-backdrop {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* ============ FOOTER ============ */
+        .buyer-footer {
+            margin-top: 64px;
+            background: linear-gradient(180deg, var(--kura-primary) 0%, var(--kura-primary-dark) 100%);
+            color: rgba(255,255,255,.78);
+            border-top: 1px solid rgba(255,255,255,.06);
+        }
+
+        .buyer-footer__inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 48px 28px 28px;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 40px;
+        }
+
+        .buyer-footer__brand {
+            max-width: 360px;
+        }
+
+        .buyer-footer__logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+            color: #fff;
+            margin-bottom: 14px;
+        }
+
+        .buyer-footer__logo .buyer-logo__mark {
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.12);
+        }
+
+        .buyer-footer__logo .buyer-logo__name { color: #fff; }
+        .buyer-footer__logo .buyer-logo__sub  { color: rgba(255,255,255,.55); }
+
+        .buyer-footer__desc {
+            font-size: 13.5px;
+            color: rgba(255,255,255,.6);
+            line-height: 1.65;
+            margin: 0;
+        }
+
+        .buyer-footer__col h4 {
+            font-family: 'Fraunces', Georgia, serif;
+            font-weight: 600;
+            font-size: 13px;
+            letter-spacing: .02em;
+            color: #fff;
+            margin: 0 0 14px;
+            text-transform: uppercase;
+            letter-spacing: .12em;
+        }
+
+        .buyer-footer__col ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .buyer-footer__col a {
+            color: rgba(255,255,255,.65);
+            text-decoration: none;
+            font-size: 13px;
+            transition: color .15s ease;
+        }
+
+        .buyer-footer__col a:hover { color: var(--kura-accent); }
+
+        .buyer-footer__bottom {
+            border-top: 1px solid rgba(255,255,255,.08);
+            padding-top: 20px;
+            margin-top: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: rgba(255,255,255,.4);
+            letter-spacing: .01em;
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 1024px) {
+            .buyer-nav__inner { padding: 12px 20px; }
+            .buyer-nav__link { padding: 8px 10px; font-size: 13px; }
+            .buyer-mode-strip__inner { padding: 10px 20px; }
+            .buyer-footer__inner { padding: 40px 20px 24px; gap: 32px; grid-template-columns: 1fr 1fr; }
+            .buyer-footer__brand { grid-column: 1 / -1; max-width: 100%; }
+        }
+
+        @media (max-width: 992px) {
+            .buyer-nav__toggle { display: inline-flex; }
+
+            .buyer-nav__menu {
+                position: fixed;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                width: 320px;
+                max-width: 88vw;
+                background: var(--kura-surface);
+                border-left: 1px solid var(--kura-border);
+                flex-direction: column;
+                align-items: stretch;
+                gap: 4px;
+                padding: 88px 20px 24px;
+                margin: 0;
+                z-index: 1026;
+                overflow-y: auto;
+                transform: translateX(100%);
+                transition: transform .25s cubic-bezier(.2,.8,.2,1);
+                box-shadow: -10px 0 40px rgba(0,0,0,.15);
             }
 
-            .btn-mode-belanja {
-                width: fit-content;
+            body.nav-open .buyer-nav__menu {
+                transform: translateX(0);
             }
+
+            body.nav-open { overflow: hidden; }
+
+            .buyer-nav__link {
+                padding: 12px 14px;
+                font-size: 14px;
+            }
+
+            .buyer-nav__divider {
+                width: 100%;
+                height: 1px;
+                margin: 12px 0;
+            }
+
+            .buyer-nav__mode-form { margin: 4px 0; }
+
+            .buyer-mode-btn {
+                width: 100%;
+                justify-content: flex-start;
+                padding: 12px 16px;
+            }
+
+            .buyer-nav__profile {
+                align-self: flex-start;
+            }
+
+            .buyer-nav__icon-btn {
+                width: 100%;
+                justify-content: flex-start;
+                padding: 10px 14px;
+                height: auto;
+                gap: 10px;
+            }
+
+            .buyer-nav__icon-btn svg { width: 18px; height: 18px; }
+
+            /* Tambahkan label di mobile */
+            .buyer-nav__icon-btn::after {
+                content: attr(data-label);
+                font-size: 14px;
+                font-weight: 500;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .buyer-logo__sub { display: none; }
+            .buyer-logo__name { font-size: 18px; }
+            .buyer-nav__inner { padding: 10px 16px; min-height: 60px; }
+            .buyer-mode-strip__inner { padding: 10px 16px; font-size: 11.5px; }
+            .buyer-mode-strip__desc { display: none; }
+            .buyer-toast { top: 76px; right: 12px; left: 12px; max-width: none; }
+            .buyer-footer__inner { padding: 32px 16px 20px; grid-template-columns: 1fr; gap: 28px; }
+            .buyer-footer__bottom { font-size: 11px; }
+        }
+
+        @media print {
+            .buyer-nav,
+            .buyer-mode-strip,
+            .buyer-footer,
+            .buyer-toast,
+            .buyer-backdrop { display: none !important; }
+            body.buyer-layout { background: #fff; }
         }
     </style>
 
+    @stack('styles')
 </head>
 
-<body>
+<body class="buyer-layout">
 
     @php
         $modeBelanja = session('jenis_pembelian');
+        $userName    = auth()->check() ? auth()->user()->name : null;
+        $userInitial = $userName ? mb_substr($userName, 0, 1) : '?';
     @endphp
 
-    <!-- NAVBAR -->
-    <nav class="navbar navbar-expand-lg navbar-dark shadow-sm"
-        style="background:#17365D;">
+    {{-- Backdrop mobile --}}
+    <div class="buyer-backdrop" id="buyerBackdrop" aria-hidden="true"></div>
 
-        <div class="container">
+    {{-- ============ MODE STRIP (announcement) ============ --}}
+    @if($modeBelanja)
+        <div class="buyer-mode-strip buyer-mode-strip--{{ $modeBelanja }}">
+            <div class="buyer-mode-strip__inner">
+                <span class="buyer-mode-strip__icon" aria-hidden="true">
+                    @if($modeBelanja === 'grosir')
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 7l9-4 9 4-9 4-9-4z"/>
+                            <path d="M3 7v10l9 4 9-4V7"/>
+                        </svg>
+                    @else
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 3h2l2.5 12.5a2 2 0 0 0 2 1.5h7a2 2 0 0 0 2-1.6L20 8H6"/>
+                            <circle cx="9" cy="20" r="1.5"/>
+                            <circle cx="17" cy="20" r="1.5"/>
+                        </svg>
+                    @endif
+                </span>
+                <span class="buyer-mode-strip__label">
+                    Mode {{ strtoupper($modeBelanja) }} aktif
+                </span>
+                <span class="buyer-mode-strip__desc">
+                    @if($modeBelanja === 'grosir')
+                        — Harga khusus pembelian dalam jumlah besar
+                    @else
+                        — Harga eceran berlaku untuk pembelian satuan
+                    @endif
+                </span>
+            </div>
+        </div>
+    @endif
 
-            <!-- LOGO -->
-            <a class="navbar-brand fw-bold" href="{{ route('pembeli.home') }}">
-                <i class="bi bi-buildings"></i>
-                BANGUN JAYA
+    {{-- ============ NAVBAR ============ --}}
+    <nav class="buyer-nav" id="buyerNav">
+        <div class="buyer-nav__inner">
+
+            {{-- Logo --}}
+            <a href="{{ route('pembeli.home') }}" class="buyer-logo">
+                <span class="buyer-logo__mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="1.5"   y="4"    width="6.5" height="4.5" rx="0.8"/>
+                        <rect x="8.75"  y="4"    width="6.5" height="4.5" rx="0.8"/>
+                        <rect x="16"    y="4"    width="6.5" height="4.5" rx="0.8"/>
+                        <rect x="5"     y="9.5"  width="6.5" height="4.5" rx="0.8"/>
+                        <rect x="12.25" y="9.5"  width="6.5" height="4.5" rx="0.8"/>
+                        <rect x="1.5"   y="15"   width="6.5" height="4.5" rx="0.8"/>
+                        <rect x="8.75"  y="15"   width="6.5" height="4.5" rx="0.8"/>
+                        <rect x="16"    y="15"   width="6.5" height="4.5" rx="0.8"/>
+                    </svg>
+                </span>
+                <span class="buyer-logo__text">
+                    <span class="buyer-logo__name">Kura</span>
+                    <span class="buyer-logo__sub">Kulim Sejahtera</span>
+                </span>
             </a>
 
-            <!-- NAVBAR TOGGLE -->
-            <button class="navbar-toggler"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#navbarToko"
-                aria-controls="navbarToko"
-                aria-expanded="false"
-                aria-label="Toggle navigation">
-
-                <span class="navbar-toggler-icon"></span>
-
+            {{-- Mobile toggle --}}
+            <button type="button"
+                    class="buyer-nav__toggle"
+                    id="buyerToggle"
+                    aria-label="Buka menu"
+                    aria-controls="buyerMenu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="3" y1="6"  x2="21" y2="6"/>
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                    <line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
             </button>
 
-            <!-- NAVBAR MENU -->
-            <div class="collapse navbar-collapse" id="navbarToko">
+            {{-- Menu --}}
+            <div class="buyer-nav__menu" id="buyerMenu">
 
-                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+                {{-- Beranda --}}
+                <a href="{{ route('pembeli.home') }}"
+                   class="buyer-nav__link {{ request()->routeIs('pembeli.home') ? 'is-active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 11l9-8 9 8"/>
+                        <path d="M5 9.5V21h14V9.5"/>
+                        <path d="M10 21v-6h4v6"/>
+                    </svg>
+                    Beranda
+                </a>
 
-                    <!-- BERANDA -->
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('pembeli.home') ? 'active fw-bold' : '' }}"
-                            href="{{ route('pembeli.home') }}">
+                {{-- Produk --}}
+                <a href="{{ url('/pembeli/produk') }}"
+                   class="buyer-nav__link {{ request()->is('pembeli/produk*') ? 'is-active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 7l9-4 9 4-9 4-9-4z"/>
+                        <path d="M3 7v10l9 4 9-4V7"/>
+                        <path d="M12 11v10"/>
+                    </svg>
+                    Produk
+                </a>
 
-                            <i class="bi bi-house-door me-1"></i>
-                            Beranda
+                {{-- Pesanan Saya --}}
+                <a href="{{ route('pembeli.riwayat') }}"
+                   class="buyer-nav__link {{ request()->routeIs('pembeli.riwayat*') ? 'is-active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3z"/>
+                        <path d="M9 8h6"/>
+                        <path d="M9 12h6"/>
+                        <path d="M9 16h4"/>
+                    </svg>
+                    Pesanan Saya
+                </a>
 
-                        </a>
-                    </li>
+                <span class="buyer-nav__divider"></span>
 
+                {{-- Mode toggle --}}
+                @if($modeBelanja)
+                    <form action="{{ route('pembeli.pilih-jenis-pembelian') }}"
+                          method="POST"
+                          class="buyer-nav__mode-form"
+                          onsubmit="return confirm('Apakah kamu yakin ingin mengganti mode belanja?')">
+                        @csrf
+                        <input type="hidden" name="jenis_pembelian"
+                               value="{{ $modeBelanja === 'grosir' ? 'eceran' : 'grosir' }}">
 
-                    <!-- PRODUK -->
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->is('pembeli/produk*') ? 'active fw-bold' : '' }}"
-                            href="{{ url('/pembeli/produk') }}">
+                        <button type="submit" class="buyer-mode-btn buyer-mode-btn--{{ $modeBelanja }}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                @if($modeBelanja === 'grosir')
+                                    <rect x="3" y="8" width="18" height="8" rx="4" fill="currentColor"/>
+                                    <circle cx="15" cy="12" r="3" fill="#fff"/>
+                                @else
+                                    <rect x="3" y="8" width="18" height="8" rx="4" stroke-width="2"/>
+                                    <circle cx="9" cy="12" r="3" fill="currentColor"/>
+                                @endif
+                            </svg>
+                            <span class="buyer-mode-btn__label">Mode</span>
+                            <span class="buyer-mode-btn__value">{{ strtoupper($modeBelanja) }}</span>
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('pembeli.home') }}" class="buyer-mode-btn buyer-mode-btn--eceran" style="text-decoration:none">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M12 8v4l3 2"/>
+                        </svg>
+                        <span class="buyer-mode-btn__label">Pilih</span>
+                        <span class="buyer-mode-btn__value">MODE</span>
+                    </a>
+                @endif
 
-                            <i class="bi bi-box-seam me-1"></i>
-                            Produk
-
-                        </a>
-                    </li>
-
-
-                    <!-- PESANAN SAYA -->
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('pembeli.riwayat*') ? 'active fw-bold' : '' }}"
-                            href="{{ route('pembeli.riwayat') }}">
-
-                            <i class="bi bi-receipt me-1"></i>
-                            Pesanan Saya
-
-                        </a>
-                    </li>
-
-
-                    <!-- TOGGLE MODE ECERAN / GROSIR -->
-                    <li class="nav-item">
-
-                        @if($modeBelanja)
-
-                            <form action="{{ route('pembeli.pilih-jenis-pembelian') }}"
-                                method="POST"
-                                onsubmit="return confirm('Apakah kamu yakin ingin mengganti mode belanja?')">
-
-                                @csrf
-
-                                <input type="hidden"
-                                    name="jenis_pembelian"
-                                    value="{{ $modeBelanja == 'grosir' ? 'eceran' : 'grosir' }}">
-
-                                <button type="submit"
-                                    class="btn-mode-belanja {{ $modeBelanja == 'grosir' ? 'mode-grosir' : 'mode-eceran' }}">
-
-                                    <i class="bi {{ $modeBelanja == 'grosir' ? 'bi-toggle-on' : 'bi-toggle-off' }} mode-icon"></i>
-
-                                    <span>
-                                        MODE {{ strtoupper($modeBelanja) }}
-                                    </span>
-
-                                </button>
-
-                            </form>
-
+                {{-- Profile --}}
+                <a href="{{ route('pembeli.profil') }}"
+                   class="buyer-nav__profile {{ request()->routeIs('pembeli.profil*') ? 'is-active' : '' }}"
+                   aria-label="Profil Saya">
+                    <span class="buyer-nav__avatar" aria-hidden="true">
+                        @if(auth()->check() && auth()->user()->foto_profil)
+                            <img src="{{ asset('storage/' . auth()->user()->foto_profil) }}" alt="Foto {{ $userName }}">
                         @else
-
-                            <a href="{{ route('pembeli.home') }}"
-                                class="btn btn-sm btn-light rounded-pill fw-bold">
-
-                                <i class="bi bi-toggles me-1"></i>
-                                PILIH MODE
-
-                            </a>
-
+                            {{ $userInitial }}
                         @endif
+                    </span>
+                </a>
 
-                    </li>
+                {{-- Cart --}}
+                <a href="{{ route('pembeli.keranjang') }}"
+                   class="buyer-nav__icon-btn {{ request()->routeIs('pembeli.keranjang') ? 'is-active' : '' }}"
+                   data-label="Keranjang"
+                   aria-label="Keranjang">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 3h2l2.5 12.5a2 2 0 0 0 2 1.5h7a2 2 0 0 0 2-1.6L20 8H6"/>
+                        <circle cx="9" cy="20" r="1.5"/>
+                        <circle cx="17" cy="20" r="1.5"/>
+                    </svg>
+                    {{-- @if(isset($cartCount) && $cartCount > 0)
+                        <span class="buyer-nav__cart-badge">{{ $cartCount > 99 ? '99+' : $cartCount }}</span>
+                    @endif --}}
+                </a>
 
-
-                    <!-- PROFIL SAYA DENGAN FOTO PENGGUNA -->
-                    <li class="nav-item">
-
-                        <a href="{{ route('pembeli.profil') }}"
-                            class="nav-link d-flex align-items-center gap-2 {{ request()->routeIs('pembeli.profil*') ? 'active fw-bold' : '' }}">
-
-                            @if(auth()->check() && auth()->user()->foto_profil)
-
-                                <img
-                                    src="{{ asset('storage/' . auth()->user()->foto_profil) }}"
-                                    alt="Foto Profil"
-                                    class="rounded-circle border border-2 border-light"
-                                    style="width:34px;height:34px;object-fit:cover;">
-
-                            @else
-
-                                <div class="rounded-circle bg-light text-primary d-flex align-items-center justify-content-center"
-                                    style="width:34px;height:34px;">
-
-                                    <i class="bi bi-person-fill fs-5"></i>
-
-                                </div>
-
-                            @endif
-
-                            <span>Profil Saya</span>
-
-                        </a>
-
-                    </li>
-
-
-                    <!-- KERANJANG -->
-                    <li class="nav-item">
-
-                        <a class="nav-link {{ request()->routeIs('pembeli.keranjang') ? 'active fw-bold' : '' }}"
-                            href="{{ route('pembeli.keranjang') }}">
-
-                            <i class="bi bi-cart3 me-1"></i>
-                            Keranjang
-
-                        </a>
-
-                    </li>
-
-
-                    <!-- LOGOUT -->
-                    <li class="nav-item">
-
-                        <form action="{{ route('logout') }}" method="POST">
-
-                            @csrf
-
-                            <button type="submit" class="btn btn-danger btn-sm">
-
-                                <i class="bi bi-box-arrow-right me-1"></i>
-                                Logout
-
-                            </button>
-
-                        </form>
-
-                    </li>
-
-                </ul>
+                {{-- Logout --}}
+                <form action="{{ route('logout') }}" method="POST" style="display:contents">
+                    @csrf
+                    <button type="submit"
+                            class="buyer-nav__icon-btn buyer-nav__icon-btn--danger"
+                            data-label="Logout"
+                            aria-label="Logout">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/>
+                            <path d="M16 8l4 4-4 4"/>
+                            <path d="M20 12H9"/>
+                        </svg>
+                    </button>
+                </form>
 
             </div>
-
         </div>
-
     </nav>
 
-
-    <!-- NOTIFIKASI PERUBAHAN MODE -->
+    {{-- ============ TOAST SUCCESS ============ --}}
     @if(session('success'))
-
-        <div class="container mt-3">
-
-            <div class="alert alert-success alert-dismissible fade show shadow-sm"
-                role="alert">
-
-                <i class="bi bi-check-circle-fill me-2"></i>
-
-                {{ session('success') }}
-
-                <button type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert"
-                    aria-label="Close">
-                </button>
-
-            </div>
-
+        <div class="buyer-toast" id="buyerToast" role="status">
+            <span class="buyer-toast__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M8.5 12.5l2.5 2.5 4.5-5"/>
+                </svg>
+            </span>
+            <div class="buyer-toast__body">{{ session('success') }}</div>
+            <button type="button" class="buyer-toast__close" aria-label="Tutup" onclick="document.getElementById('buyerToast')?.remove()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6L6 18"/>
+                    <path d="M6 6l12 12"/>
+                </svg>
+            </button>
         </div>
-
     @endif
 
-
-    <!-- STATUS MODE BELANJA -->
-    @if($modeBelanja)
-
-        <div class="container mt-3">
-
-            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2
-                p-3 rounded-3
-                {{ $modeBelanja == 'grosir' ? 'bg-warning-subtle' : 'bg-primary-subtle' }}">
-
-                <div class="d-flex align-items-center gap-2">
-
-                    <i class="bi {{ $modeBelanja == 'grosir' ? 'bi-box-seam' : 'bi-cart-check' }} fs-4
-                        {{ $modeBelanja == 'grosir' ? 'text-warning-emphasis' : 'text-primary' }}"></i>
-
-                    <div>
-
-                        <div class="fw-bold">
-                            Mode Belanja: {{ strtoupper($modeBelanja) }}
-                        </div>
-
-                        <small class="text-secondary">
-
-                            @if($modeBelanja == 'grosir')
-                                Kamu sedang menggunakan mode pembelian grosir.
-                            @else
-                                Kamu sedang menggunakan mode pembelian eceran.
-                            @endif
-
-                        </small>
-
-                    </div>
-
-                </div>
-
-                <span class="status-mode
-                    {{ $modeBelanja == 'grosir' ? 'bg-warning text-dark' : 'bg-primary text-white' }}">
-
-                    MODE {{ strtoupper($modeBelanja) }}
-
-                </span>
-
-            </div>
-
-        </div>
-
-    @endif
-
-
-    <!-- CONTENT -->
-    <main>
-
+    {{-- ============ CONTENT ============ --}}
+    <main class="buyer-main">
         @yield('content')
-
     </main>
 
+    {{-- ============ FOOTER ============ --}}
+    <footer class="buyer-footer">
+        <div class="buyer-footer__inner">
 
-    <!-- FOOTER -->
-    <footer class="text-white mt-5 py-4"
-        style="background:#17365D;">
+            <div class="buyer-footer__brand">
+                <a href="{{ route('pembeli.home') }}" class="buyer-footer__logo">
+                    <span class="buyer-logo__mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="1.5"   y="4"    width="6.5" height="4.5" rx="0.8"/>
+                            <rect x="8.75"  y="4"    width="6.5" height="4.5" rx="0.8"/>
+                            <rect x="16"    y="4"    width="6.5" height="4.5" rx="0.8"/>
+                            <rect x="5"     y="9.5"  width="6.5" height="4.5" rx="0.8"/>
+                            <rect x="12.25" y="9.5"  width="6.5" height="4.5" rx="0.8"/>
+                            <rect x="1.5"   y="15"   width="6.5" height="4.5" rx="0.8"/>
+                            <rect x="8.75"  y="15"   width="6.5" height="4.5" rx="0.8"/>
+                            <rect x="16"    y="15"   width="6.5" height="4.5" rx="0.8"/>
+                        </svg>
+                    </span>
+                    <span class="buyer-logo__text">
+                        <span class="buyer-logo__name">Kura</span>
+                        <span class="buyer-logo__sub">Kulim Sejahtera</span>
+                    </span>
+                </a>
+                <p class="buyer-footer__desc">
+                    Material bangunan terkurasi untuk proyek yang serius. Melayani kontraktor dan pemilik rumah dengan standar kualitas terbaik.
+                </p>
+            </div>
 
-        <div class="container text-center">
+            <div class="buyer-footer__col">
+                <h4>Navigasi</h4>
+                <ul>
+                    <li><a href="{{ route('pembeli.home') }}">Beranda</a></li>
+                    <li><a href="{{ url('/pembeli/produk') }}">Katalog Produk</a></li>
+                    <li><a href="{{ route('pembeli.riwayat') }}">Pesanan Saya</a></li>
+                    <li><a href="{{ route('pembeli.keranjang') }}">Keranjang</a></li>
+                </ul>
+            </div>
 
-            <h5 class="fw-bold">
-                BANGUN JAYA
-            </h5>
-
-            <p class="mb-1">
-                Solusi kebutuhan bahan bangunan Anda.
-            </p>
-
-            <small>
-                © {{ date('Y') }} Bangun Jaya. All Rights Reserved.
-            </small>
+            <div class="buyer-footer__col">
+                <h4>Akun</h4>
+                <ul>
+                    <li><a href="{{ route('pembeli.profil') }}">Profil Saya</a></li>
+                    <li><a href="{{ route('pembeli.riwayat') }}">Riwayat Pesanan</a></li>
+                    <li>
+                        <form action="{{ route('logout') }}" method="POST" style="display:inline">
+                            @csrf
+                            <a href="#" onclick="this.closest('form').submit(); return false;">Logout</a>
+                        </form>
+                    </li>
+                </ul>
+            </div>
 
         </div>
 
+        <div class="buyer-footer__inner" style="padding-top:0; padding-bottom:24px; grid-template-columns:1fr; gap:0;">
+            <div class="buyer-footer__bottom">
+                <span>© {{ date('Y') }} Kulim Sejahtera. All rights reserved.</span>
+                <span>Material bangunan terkurasi · Sejak 2020</span>
+            </div>
+        </div>
     </footer>
 
-
-    <!-- BOOTSTRAP JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-</body>
+    @stack('scripts')
 
+    <script>
+        (function () {
+            var toggle   = document.getElementById('buyerToggle');
+            var menu     = document.getElementById('buyerMenu');
+            var backdrop = document.getElementById('buyerBackdrop');
+
+            if (!toggle || !menu) return;
+
+            function closeNav() { document.body.classList.remove('nav-open'); }
+
+            toggle.addEventListener('click', function () {
+                document.body.classList.toggle('nav-open');
+            });
+
+            if (backdrop) {
+                backdrop.addEventListener('click', closeNav);
+            }
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') closeNav();
+            });
+
+            menu.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', closeNav);
+            });
+        })();
+
+        // Auto-dismiss toast after 5 detik
+        (function () {
+            var toast = document.getElementById('buyerToast');
+            if (!toast) return;
+            setTimeout(function () {
+                toast.style.transition = 'opacity .3s ease, transform .3s ease';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                setTimeout(function () { toast.remove(); }, 300);
+            }, 5000);
+        })();
+    </script>
+
+</body>
 </html>
